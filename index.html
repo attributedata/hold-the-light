@@ -346,6 +346,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 #making dl{display:grid;gap:20px 36px;margin:20px 0 0;grid-template-columns:minmax(0,1fr);font-size:15px;line-height:1.5}
 #making dt{font-weight:700;margin-bottom:2px}
 #making dd{margin:0}
+#noCount{background:none;color:inherit;font:inherit;font-weight:600;padding:6px 0;min-height:44px;border-radius:4px;text-decoration:underline;text-underline-offset:3px}
 @media(min-width:640px){#making dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="band" id="thanks">
@@ -363,7 +364,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
     <div><dt>Why there’s no timer</dt><dd>The sun is the clock. It clears the horizon as the crossing ends.</dd></div>
     <div><dt>How the distance is worked out</dt><dd>30 metres a second in the middle of the light, 22 at its edge, 8 outside it. Soup from home adds another 8 for six seconds. The longest possible crossing is 1,338 metres.</dd></div>
     <div><dt>What the music does</dt><dd>It was written for this crossing and lasts exactly as long. The beat drops away for the quiet stretch, and everything sounds under water when the boat leaves the light. The last chord waits for the finish.</dd></div>
-    <div><dt>Who made it</dt><dd>The team at Attribute Data, with AI doing much of the building. The studies are linked so anyone can check them. There are no trackers on this page. The board stores a boat’s name, its result and whether the message from home was opened. Contact details are only kept when someone sends them.</dd></div>
+    <div><dt>What we count</dt><dd>Nothing. There are no trackers on this page.</dd></div>
+    <div><dt>Who made it</dt><dd>The team at Attribute Data, with AI doing much of the building. The studies are linked so anyone can check them. The board stores a boat’s name, its result and whether the message from home was opened. Contact details are only kept when someone sends them.</dd></div>
   </dl>
 </section>
 
@@ -399,18 +401,44 @@ const num=n=>String(n).replace(/\B(?=(\d{3})+$)/g,','), clock=t=>`0:${String(Mat
 const calmMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store={get:k=>{try{return localStorage.getItem('htl-'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('htl-'+k,v)}catch{}}};
 
+/* ---------- Counting ----------
+   track(name, details) tells Google Analytics that something happened. Never pass a name, a boat name, contact details
+   or anything a player typed. Off in previews, in automated tests, for browsers that ask not to be tracked,
+   and for anyone who turns it off in "How the game was made". */
+const GA='';
+const FROM={wa:['whatsapp','message'],em:['email','email'],mc:['mailchimp','email'],sh:['player','share']};
+const counter={frame:null,ready:false,queue:[],
+  allowed(){return !!GA&&/^https?:$/.test(location.protocol)&&!navigator.webdriver&&!navigator.globalPrivacyControl&&navigator.doNotTrack!=='1'&&store.get('count')!=='off'},
+  send(m){this.frame.contentWindow.postMessage(['htl',...m],location.origin)},
+  start(){
+    if(!this.allowed())return;
+    const q=new URLSearchParams(location.search),u=new URLSearchParams(),f=FROM[q.get('s')];
+    if(f){u.set('utm_source',f[0]);u.set('utm_medium',f[1]);u.set('utm_campaign','holiday_2026')}
+    else for(const k of['utm_source','utm_medium','utm_campaign'])if(/^[\w-]{1,40}$/.test(q.get(k)||''))u.set(k,q.get(k));
+    /* The address goes without its #to=Name part, and the referring page without its query. */
+    const page=location.origin+location.pathname+(u.size||u.toString()?'?'+u:'');let from='';try{const r=new URL(document.referrer);from=r.origin+r.pathname}catch{}
+    addEventListener('message',e=>{if(!this.frame||e.source!==this.frame.contentWindow||e.origin!==location.origin||!Array.isArray(e.data)||e.data[1]!=='ready')return;
+      this.send(['start',{page,from,path:location.pathname.replace(/[^/]*$/,'')}]);this.ready=true;this.queue.splice(0).forEach(m=>this.send(m))});
+    const el=document.createElement('iframe');el.className='sr';el.title='Visit counter';el.tabIndex=-1;el.setAttribute('aria-hidden','true');el.src='count.html';this.frame=el;document.body.append(el);
+  },
+  stop(){store.set('count','off');if(this.frame){this.frame.remove();this.frame=null;this.ready=false}
+    const path=location.pathname.replace(/[^/]*$/,'');for(const c of document.cookie.split(';')){const n=c.split('=')[0].trim();if(/^_ga/.test(n))for(const d of['',`;domain=${location.hostname}`])document.cookie=`${n}=;max-age=0;path=${path}${d}`}}
+};
+function track(name,details={}){if(!counter.frame)return;const m=[name,details];counter.ready?counter.send(m):counter.queue.push(m)}
+let attempt=0;
+
 /*LOGIC-START*/
 const END=46, SCORE_FROM=3, QUIET=[22,32], PING=3.6, TICKS=172, BEST=1338;
 const OTTERS=[23,31];
 const SLOTS=[7,12,17,32.5,37,41.5];
 const NOISE=[
-  {from:'Flash Deal',text:'40% off. Ends in 5 minutes!!',inside:'Ended 4 minutes ago.',ic:'%',col:'#d6336c'},
-  {from:'Office group',text:'47 unread messages',inside:'46 of them say “Noted with thanks”.',ic:'47',col:'#0f7d74'},
-  {from:'Re: Re: Re: Fwd:',text:'Bumping this up your inbox',inside:'The attachment is missing.',ic:'@',col:'#3056c9'},
-  {from:'Calendar',text:'Pre-meeting for Monday’s meeting',inside:'Moved to Tuesday.',ic:'17',col:'#c9252b'},
-  {from:'Screen Time',text:'Your weekly report is ready',inside:'Up 12%. This counts.',ic:'!',col:'#5d4a8a'}
+  {id:'flash_deal',from:'Flash Deal',text:'40% off. Ends in 5 minutes!!',inside:'Ended 4 minutes ago.',ic:'%',col:'#d6336c'},
+  {id:'office_group',from:'Office group',text:'47 unread messages',inside:'46 of them say “Noted with thanks”.',ic:'47',col:'#0f7d74'},
+  {id:'email_chain',from:'Re: Re: Re: Fwd:',text:'Bumping this up your inbox',inside:'The attachment is missing.',ic:'@',col:'#3056c9'},
+  {id:'calendar',from:'Calendar',text:'Pre-meeting for Monday’s meeting',inside:'Moved to Tuesday.',ic:'17',col:'#c9252b'},
+  {id:'screen_time',from:'Screen Time',text:'Your weekly report is ready',inside:'Up 12%. This counts.',ic:'!',col:'#5d4a8a'}
 ];
-const HOME={from:'Home',text:'Eaten already?',inside:'Soup’s on the stove. No rush.',ic:'H',col:'#e2683c',home:true};
+const HOME={id:'home',from:'Home',text:'Eaten already?',inside:'Soup’s on the stove. No rush.',ic:'H',col:'#e2683c',home:true};
 
 /* Distance. The database repeats this sum on the raw trace, so the board never takes the page's word for it.
    errs: distance from the centre of the light every 0.25 s, in hundredths of its half-width. */
@@ -615,7 +643,7 @@ function show(m){msg=m;music.ping();const el=$('msg');el.className='';el.childre
   el.hidden=false;$('live').textContent=`${m.from}: ${m.text}`;try{navigator.vibrate&&navigator.vibrate(25)}catch{}}
 function hide(){msg=null;$('msg').hidden=true}
 function open(){
-  if(!msg||msg.opened||mode!=='play')return;msg.opened=true;readTo=t+2.4;
+  if(!msg||msg.opened||mode!=='play')return;msg.opened=true;track('message_open',{message:msg.id,second:Math.round(t)});readTo=t+2.4;
   $('msg').className='read'+(msg.home?' home':'');$('msg').children[2].textContent=$('live').textContent=msg.inside;
   if(msg.home){calmUntil=t+6;homeAt=clamp(Math.floor((t-SCORE_FROM)/.25),0,TICKS-1)}
   else push+=(b>=lane(t)?1:-1)*.55;
@@ -723,8 +751,10 @@ function begin(){
   events=plan;samples=[];errs=[];homeAt=null;t=0;b=target=push=0;calm=0;calmUntil=0;nextS=0;lit=1;steer=null;keys={};flow=steered=cue=0;hide();
   mode='play';stage.className='play';$('intro').hidden=true;$('after').hidden=true;$('endhead').hidden=true;
   document.body.style.overflow='hidden';scrollTo(0,0);document.activeElement&&document.activeElement.blur();fit();music.start();
+  track('game_start',{attempt:++attempt,greeted:/^#to=/.test(location.hash)?'yes':'no',music:music.on?'on':'off'});
 }
-function finish(){res={...analyse(samples,events),metres:metres(errs,homeAt),lost:losses(errs,events,homeAt)};music.finish();end()}
+function finish(){res={...analyse(samples,events),metres:metres(errs,homeAt),lost:losses(errs,events,homeAt)};music.finish();
+  track('game_finish',{metres:res.metres,light_share:res.held,messages_opened:res.opened+(res.home?1:0),home_opened:res.home?'yes':'no',attempt,music:music.on?'on':'off'});end()}
 function end(){
   hide();mode='end';t=0;b=push=0;lit=1;calm=0;stage.className='end';
   $('intro').hidden=true;document.body.style.overflow='';$('endhead').hidden=false;$('after').hidden=false;
@@ -742,7 +772,7 @@ function end(){
   posted=false;say('');fit();chart();sync();refresh();scrollTo(0,0);$('headline').focus({preventScroll:true});
 }
 $('start').addEventListener('click',begin);$('again').addEventListener('click',begin);
-$('skip').addEventListener('click',()=>{res=null;end()});
+$('skip').addEventListener('click',()=>{res=null;end();track('game_skip')});
 
 /* ---------- Chart ---------- */
 function chart(){
@@ -799,7 +829,7 @@ async function refresh(){const n=++asked;try{const d=await source.read();if(n===
 $('entry').addEventListener('submit',async e=>{e.preventDefault();
   const n=$('who').value.trim().replace(/\s+/g,' ');if(!n){say('A name first.');$('who').focus();return}
   if(!res||$('log1').disabled)return;$('log1').disabled=true;asked++;say('Logging…');
-  try{const d=await source.add(n),me=draw(d);posted=true;store.set('name',n);$('entry').hidden=true;
+  try{const d=await source.add(n),me=draw(d);posted=true;track('board_log',{rank:me?me.rank:0,metres:res.metres});store.set('name',n);$('entry').hidden=true;
     say(me?`${me.metres>res.metres?`Best crossing stands at ${num(me.metres)} m. `:''}No. ${me.rank} of ${d.total}.`:'Logged.')}
   catch(x){say(WHY[x.message]||'The board is out of reach right now. The distance is still on the card below.')}
   $('log1').disabled=false});
@@ -824,7 +854,7 @@ function reveal(said){
   $('verdict').textContent=said==='Otters'?'Otters, correct.':said==='Never saw them'||!said?'Three otters, at 0:23.':`Not ${said.toLowerCase()}. Otters.`;
   $('wish').textContent='for the otters';rafting=true;swim(performance.now());if(said)$('verdict').focus({preventScroll:true});
 }
-for(const q of $('quiz').children)q.addEventListener('click',()=>reveal(q.textContent));
+for(const q of $('quiz').children)q.addEventListener('click',()=>{track('quiz_answer',{answer:q.textContent.toLowerCase()});reveal(q.textContent)});
 
 /* ---------- Contact details: write-only, kept apart from the board ---------- */
 const TOPICS=['Understanding our customers','Getting our data in order','Personalised experiences','Using AI at work','Training for the team','Just saying hello'];
@@ -835,7 +865,7 @@ $('reach').addEventListener('submit',async e=>{e.preventDefault();
   if(!v('cTel')&&!v('cMail')){m(SNAG.contact);$('cTel').focus();return}
   if(window.claude?.use){m('This preview doesn’t take contact details. The live page does.');return}
   $('cGo').disabled=true;m('Sending…');
-  try{await rpc('get_in_touch',{p_name:v('cName'),p_company:v('cCo'),p_phone:v('cTel'),p_email:v('cMail'),p_topics:[...document.querySelectorAll('#topics input:checked')].map(x=>x.value),p_note:v('cNote'),p_consent:$('cText').textContent});$('reach').reset();m('Thank you. We’ll be in touch.')}
+  try{await rpc('get_in_touch',{p_name:v('cName'),p_company:v('cCo'),p_phone:v('cTel'),p_email:v('cMail'),p_topics:[...document.querySelectorAll('#topics input:checked')].map(x=>x.value),p_note:v('cNote'),p_consent:$('cText').textContent});track('generate_lead',{method:'form',topics:[...document.querySelectorAll('#topics input:checked')].map(x=>x.value).join(', ').slice(0,100)||'none'});$('reach').reset();m('Thank you. We’ll be in touch.')}
   catch(x){m(SNAG[x.message]||'That didn’t go through. WhatsApp and email above still work.')}
   $('cGo').disabled=false});
 
@@ -870,6 +900,7 @@ function card(){
 }
 const place=()=>{const me=posted&&data&&data.rows.find(r=>r.me);return me&&res&&data.total>4&&me.metres===res.metres?`, no. ${me.rank} of ${data.total} on the board`:''};
 const link=()=>CONFIG.url?`\n\n${CONFIG.url}`:'';
+const sent=()=>CONFIG.url?`\n\n${CONFIG.url}${SHARED}`:'', SHARED=CONFIG.url.includes('claude.ai')?'':'?s=sh';
 const by=tag=>`Happy Holidays! I was just having some fun with a little game about attention by Attribute Data (${tag}).`+
   (res?` ${name?`My boat ${name}`:'My boat'} made ${num(res.metres)} metres${place()}.`:'')+` Try it and see how far you get!`+
   (inp.value.trim()?`\n\nIn 2027, my attention goes to: ${val()}.`:'')+`\n\n#HoldTheLight`;
@@ -884,8 +915,8 @@ function sync(){
   card();ready();
   const u=encodeURIComponent(CONFIG.url);
   $('li').href='https://www.linkedin.com/sharing/share-offsite/?url='+u;
-  $('wa').href='https://wa.me/?text='+encodeURIComponent(by('@'+CONFIG.instagram)+link());
-  $('tg').href=`https://t.me/share/url?url=${u}&text=${encodeURIComponent(by('@'+CONFIG.instagram))}`;
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(by('@'+CONFIG.instagram)+sent());
+  $('tg').href=`https://t.me/share/url?url=${u+encodeURIComponent(SHARED)}&text=${encodeURIComponent(by('@'+CONFIG.instagram))}`;
 const me=`${GAME}${res?` ${name?`My boat ${name}`:'My boat'} made ${num(res.metres)} metres.`:''}${inp.value.trim()?` In 2027, my attention goes to: ${val()}.`:''} I'd like to talk about our customers.`;
   $('bizWa').href=chat(me);$('bizMail').href=`mailto:${CONFIG.email}?subject=${encodeURIComponent('From the Hold the light game')}&body=${encodeURIComponent(me)}`;
 }
@@ -914,16 +945,30 @@ for(const [id,app] of[['wa','WhatsApp'],['tg','Telegram']])$(id).addEventListene
    iPhones drop the picture when a message comes with it, so there the message is copied for pasting instead. */
 const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
 $('send').addEventListener('click',async()=>{
-  const text=by('@'+CONFIG.instagram)+link();
+  const text=by('@'+CONFIG.instagram)+sent();
   if(phone()&&!window.claude){
     const done=copy(text);
     tell(apple?'Message copied. Pick an app, then paste it under the picture.':'Pick an app. The message is copied too, in case you need to paste it.');
-    try{await navigator.share(apple?{files:[file]}:{files:[file],text});if(!await done&&apple)tell('Picture shared. The message couldn’t be copied on this phone.');return}
+    try{await navigator.share(apple?{files:[file]}:{files:[file],text});track('share',{method:'phone_menu',content_type:'game'});if(!await done&&apple)tell('Picture shared. The message couldn’t be copied on this phone.');return}
     catch(e){if(e.name==='AbortError')return}
   }
   const open=$('menu').hidden;$('menu').hidden=!open;$('send').setAttribute('aria-expanded',open);tell('');
 });
-$('share').addEventListener('click',async()=>{try{await save();tell('Card saved.')}catch{tell("Couldn't save it here. A screenshot works too.")}});
+$('share').addEventListener('click',async()=>{try{await save();tell('Card saved.');track('card_save')}catch{tell("Couldn't save it here. A screenshot works too.")}});
+
+/* ---------- What gets counted: links and sections ---------- */
+for(const [id,method] of[['li','linkedin'],['wa','whatsapp'],['tg','telegram']])$(id).addEventListener('click',()=>track('share',{method,content_type:'game'}));
+for(const a of document.querySelectorAll('.follow'))a.addEventListener('click',()=>track('follow_click',{network:'linkedin',place:a.closest('section').id==='one'?'share_section':'thank_you'}));
+$('liPage').addEventListener('click',()=>track('follow_click',{network:'linkedin',place:'footer'}));
+$('igPage').addEventListener('click',()=>track('follow_click',{network:'instagram',place:'footer'}));
+$('bizWa').addEventListener('click',()=>track('contact_click',{method:'whatsapp'}));
+$('bizMail').addEventListener('click',()=>track('contact_click',{method:'email'}));
+document.querySelector('#brand a').addEventListener('click',()=>track('website_click'));
+$('snd').addEventListener('click',()=>track('music_toggle',{music:music.on?'on':'off'}));
+{const names={board:'leaderboard',log:'where_metres_went',work:'dashboards',biz:'customers',one:'share_card',thanks:'thank_you'},io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);track('section_view',{section:names[e.target.id]})}}),{rootMargin:'0px 0px -45% 0px'});
+  for(const id in names)io.observe($(id))}
+if($('noCount')){const off=()=>{$('noCount').replaceWith('It’s off for you in this browser.')};if(store.get('count')==='off')off();else $('noCount').addEventListener('click',()=>{counter.stop();off()})}
+counter.start();
 
 /* ---------- Greeting by name: add #to=Mei+Ling to the link ---------- */
 {const m=/^#to=(.+)$/.exec(location.hash);if(m){let n='';try{n=decodeURIComponent(m[1].replace(/\+/g,' '))}catch{}

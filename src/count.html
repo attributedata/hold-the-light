@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Counter</title>
+<meta name="referrer" content="origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.googletagmanager.com; connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; img-src https://www.googletagmanager.com https://*.google-analytics.com; base-uri 'none'; form-action 'none'">
+</head><body><script>
+/* Google Analytics runs in here, on its own. It can't see the game, the links or the contact form.
+   It only gets the events that track() in src/track.js passes to it. */
+if(parent!==window){
+  const ID='<!--GA-->';
+  window.dataLayer=[];window.gtag=function(){dataLayer.push(arguments)};
+  let on=false;
+  addEventListener('message',e=>{
+    if(e.source!==parent||e.origin!==location.origin||!Array.isArray(e.data)||e.data[0]!=='htl')return;
+    const [,name,p]=e.data;
+    if(name==='start'&&!on){on=true;
+      gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+      gtag('js',new Date());
+      gtag('set',{page_location:p.page,page_referrer:p.from,page_title:'Hold the light'});
+      gtag('config',ID,{page_location:p.page,page_referrer:p.from,page_title:'Hold the light',allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:60*86400,cookie_path:p.path});
+      const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.append(s)}
+    else if(on&&name!=='start')gtag('event',name,p)});
+  parent.postMessage(['htl','ready'],location.origin);
+}
+</script></body></html>

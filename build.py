@@ -7,6 +7,7 @@ Fonts (both OFL-1.1): cd fonts && npm i --ignore-scripts
 import base64, sys, pathlib
 root = pathlib.Path(__file__).parent
 nm = root / 'fonts/node_modules'
+GA = ''  # Google Analytics measurement ID (G-...). Public by design. Leave empty and nothing is counted.
 site = (sys.argv[1] if len(sys.argv) > 1 else 'https://attributedata.github.io/hold-the-light').rstrip('/')
 
 def face(path, family, weight):
@@ -28,14 +29,22 @@ og = '\n'.join([
     '<meta property="og:image:alt" content="A red river boat with painted eyes at sunrise, and the words Hold the light">',
     '<meta name="twitter:card" content="summary_large_image">'])
 csp = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; '
-       'style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src https://qjfxvgbdyhhyfgcblmfe.supabase.co; base-uri \'none\'; form-action \'none\'">')
+       'style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src https://qjfxvgbdyhhyfgcblmfe.supabase.co; ' + ('frame-src \'self\'; ' if GA else '') + 'base-uri \'none\'; form-action \'none\'">')
 assert html.count("url:''") == 1
 html = (html.replace('/*FONTS*/', css)
         .replace('<!--LOGO-->', (root / 'brand/logo-path.txt').read_text())
+        .replace('/*<!--TRACK-->*/', (root / 'src/track.js').read_text())
         .replace('/*<!--MUSIC-->*/', (root / 'src/music.js').read_text()))
+COUNTED = ('Visits and the main actions, such as finishing, sharing or following, with Google Analytics. It never gets names, boat names or '
+           'anything typed here. It keeps a cookie for 60 days. <button id="noCount">Turn counting off for me</button>')
+def counting(page, ga):
+    return page.replace('<!--COUNTNOTE-->', COUNTED if ga else 'Nothing. There are no trackers on this page.').replace("const GA='';", f"const GA='{ga}';")
 PREVIEW = 'https://claude.ai/artifact/EacUeoXg3LxsJ4frnKVwB6'
 for folder, head, url in (('dist', '<link rel="artifact-thumbnail" href="card.jpg">', PREVIEW), ('.', csp + '\n' + og, site + '/'), ('docs', csp + '\n' + og, site + '/')):
     (root / folder).mkdir(exist_ok=True)
-    (root / folder / 'index.html').write_text(html.replace('<!--OG-->', head).replace("url:''", f"url:'{url}'"))
+    (root / folder / 'index.html').write_text(counting(html, GA if folder != 'dist' else '').replace('<!--OG-->', head).replace("url:''", f"url:'{url}'"))
+for folder in ('.', 'docs'):
+    c = root / folder / 'count.html'
+    c.write_text((root / 'src/count.html').read_text().replace('<!--GA-->', GA)) if GA else c.unlink(missing_ok=True)
 (root / '.nojekyll').touch(); (root / 'docs/.nojekyll').touch()
 print('built for', site, len(html) // 1024, 'KB')
