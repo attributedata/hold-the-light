@@ -339,7 +339,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 #voice .pill input:focus-visible+span{outline:3px solid var(--red);outline-offset:3px}
 #voice .t{display:block;font-weight:600;font-size:15px;max-width:620px}
 #voice textarea,#voice .t input{display:block;width:100%;margin-top:5px;font:500 17px/1.4 Figtree,system-ui,sans-serif;min-height:50px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
-#voice textarea{min-height:92px;resize:vertical}#voice textarea::placeholder{color:#5d7379}
+#voice textarea{min-height:92px;resize:vertical}#voice .t+.t{margin-top:16px}#voice textarea::placeholder{color:#5d7379}
 #voice .ok{display:flex;gap:12px;align-items:center;margin:14px 0;cursor:pointer;min-height:44px}
 #voice .ok input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--red)}
 #voice .t+button,#voice .ok+button{margin-top:4px}
@@ -356,6 +356,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
       <label class="pill"><input type="radio" name="rate" value="Not for me"><span>Not for me</span></label>
     </fieldset>
     <label class="t" for="fText">In your words<textarea id="fText" maxlength="600" rows="3" placeholder="What worked, what didn’t, what it made you think of"></textarea></label>
+    <label class="t" for="fNext">What should we build next?<textarea id="fNext" maxlength="600" rows="2" placeholder="Another game, a tool for work, something nobody has made yet"></textarea></label>
     <label class="ok" for="fQuote"><input id="fQuote" type="checkbox"><span>Attribute Data can quote this</span></label>
     <label class="t" id="fNameBox" for="fName" hidden>Name to go with the quote, if you like<input id="fName" maxlength="60" autocomplete="name"></label>
     <button id="fGo">Send it</button>
@@ -797,14 +798,14 @@ for(const q of $('quiz').children)q.addEventListener('click',()=>{const n=+q.dat
 /* ---------- What players think: write-only, no name unless they offer one ---------- */
 $('fQuote').addEventListener('change',()=>{$('fNameBox').hidden=!$('fQuote').checked});
 $('voice').querySelector('form').addEventListener('submit',async e=>{e.preventDefault();
-  const m=x=>{$('fMsg').textContent=x}, r=document.querySelector('#voice [name=rate]:checked'), k=$('fText').value.trim();
-  if(!r&&!k){m('Pick one, or write a line.');return}
+  const m=x=>{$('fMsg').textContent=x}, r=document.querySelector('#voice [name=rate]:checked'), k=$('fText').value.trim(), x=$('fNext').value.trim();
+  if(!r&&!k&&!x){m('Pick one, or write a line.');return}
   if(window.claude?.use){m('This preview doesn’t take feedback. The live page does.');return}
   $('fGo').disabled=true;m('Sending…');
-  try{await rpc('share_thoughts',{p_rating:r?r.value:'',p_comment:k,p_quotable:$('fQuote').checked,p_name:$('fName').value});
-    track('feedback_send',{rating:r?r.value.toLowerCase():'none',comment:k?'yes':'no',quotable:$('fQuote').checked?'yes':'no'});
+  try{await rpc('share_thoughts',{p_rating:r?r.value:'',p_comment:k,p_next:x,p_quotable:$('fQuote').checked,p_name:$('fName').value});
+    track('feedback_send',{rating:r?r.value.toLowerCase():'none',comment:k?'yes':'no',idea:x?'yes':'no',quotable:$('fQuote').checked?'yes':'no'});
     e.target.reset();$('fNameBox').hidden=true;m('Thank you. That helps.')}
-  catch(x){m(x.message==='busy'?'Too many at once. Try again in a minute.':x.message==='comment'?'That’s a little long. 600 characters is the most it takes.':'That didn’t go through. Try again in a minute.')}
+  catch(e){m(e.message==='busy'?'Too many at once. Try again in a minute.':e.message==='comment'?'That’s a little long. 600 characters is the most it takes.':'That didn’t go through. Try again in a minute.')}
   $('fGo').disabled=false});
 
 /* ---------- Contact details: write-only, kept apart from the board ---------- */
