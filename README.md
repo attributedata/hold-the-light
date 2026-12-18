@@ -14,3 +14,6 @@ Supabase project `hold-the-light` (Singapore). The page can only call `board`, `
 - Hide a name: set `hidden` to true on its row in `private.crossings`
 - Names to refuse: add lowercase words to `private.blocked_words`
 - Free projects pause after a quiet spell. The game still works; the board says it is out of reach until the project is resumed
+
+## Confirmation emails
+When someone leaves an email in the form, `supabase/functions/contact-receipt` sends them a copy from contactus@attributedata.com through Resend. It needs one secret in Supabase, `RESEND_API_KEY`. Until that is set, entries wait and are sent once it is, for up to 7 days.

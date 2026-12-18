@@ -251,7 +251,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
     <label class="ok" for="cOk"><input id="cOk" type="checkbox" required><span id="cText">Attribute Data may use these details to contact me about working together.</span></label>
     <button id="cGo">Let’s hear from you</button>
     <p id="cMsg" role="status"></p>
-    <p class="small">A number or an email is enough. These details never appear on the board. To have them deleted, write to contactus@attributedata.com.</p>
   </form>
 </section>
 
@@ -771,9 +770,10 @@ function card(){
   if(CONFIG.url&&!CONFIG.url.includes('claude.ai'))c.fillText(CONFIG.url.replace(/^https?:\/\/|\/$/g,''),w-52,h-30);
 }
 const place=()=>{const me=posted&&data&&data.rows.find(r=>r.me);return me&&res&&data.total>4&&me.metres===res.metres?`, no. ${me.rank} of ${data.total} on the board`:''};
-const words=()=>`In 2027, my attention goes to: ${val()}.`+(res?`\n\n${num(res.metres)} metres in Hold the light${place()}.`:'');
 const link=()=>CONFIG.url?`\n\n${CONFIG.url}`:'';
-const by=tag=>`${words()}\n\nA 45-second game by Attribute Data ${tag}. #HoldTheLight`;
+const by=tag=>`Happy Holidays! I was just having some fun with a little game about attention by Attribute Data (${tag}).`+
+  (res?` ${name?`My boat ${name}`:'My boat'} made ${num(res.metres)} metres${place()}.`:'')+` Try it and see how far you get!`+
+  (inp.value.trim()?`\n\nIn 2027, my attention goes to: ${val()}.`:'')+`\n\n#HoldTheLight`;
 const NAME='my-2027-card.jpg';
 let file=null,redo=0;
 /* The picture is made ahead of the tap, because phones only open the share sheet straight from a tap. */
@@ -803,16 +803,26 @@ async function save(){
 }
 /* LinkedIn won't let a website fill in a post, so the caption is copied, tag included. */
 $('li').addEventListener('click',async()=>{const ok=await copy(by('@'+CONFIG.linkedin)+link());
-  tell((ok?'Caption copied. Paste it above the picture. ':'')+`For a live tag, type @${CONFIG.linkedin} and pick Attribute Data.`)});
-/* One button. Phones get their own share menu with the card, the words and the link. Elsewhere it opens three links. */
+  tell((ok?'Message copied. Paste it above the picture. ':'')+`For a live tag, type @${CONFIG.linkedin} and pick Attribute Data.`)});
+/* Computers: the message is filled in by the link, and the picture is copied, ready to paste into the chat. */
+const paste=/Mac/.test(navigator.platform)?'Cmd+V':'Ctrl+V';
+for(const [id,app] of[['wa','WhatsApp'],['tg','Telegram']])$(id).addEventListener('click',()=>{
+  if(!window.ClipboardItem||!navigator.clipboard?.write){tell(`The message is filled in. To add the picture, save the card and attach it in ${app}.`);return}
+  const png=new Promise((y,n)=>$('card').toBlob(b=>b?y(b):n(),'image/png'));
+  navigator.clipboard.write([new ClipboardItem({'image/png':png})]).then(()=>tell(`Picture copied and message filled in. In ${app}, pick a chat and press ${paste} to add the picture.`),
+    ()=>tell(`The message is filled in. To add the picture, save the card and attach it in ${app}.`))});
+/* Phones: their own share menu, with the picture. Android passes the message along with it.
+   iPhones drop the picture when a message comes with it, so there the message is copied for pasting instead. */
+const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
 $('send').addEventListener('click',async()=>{
   const text=by('@'+CONFIG.instagram)+link();
   if(phone()&&!window.claude){
-    copy(text);
-    try{await navigator.share({files:[file],text});tell('The caption is copied too, tag included, in case the app dropped it.');return}
+    const done=copy(text);
+    tell(apple?'Message copied. Pick an app, then paste it under the picture.':'Pick an app. The message is copied too, in case you need to paste it.');
+    try{await navigator.share(apple?{files:[file]}:{files:[file],text});if(!await done&&apple)tell('Picture shared. The message couldn’t be copied on this phone.');return}
     catch(e){if(e.name==='AbortError')return}
   }
-  const open=$('menu').hidden;$('menu').hidden=!open;$('send').setAttribute('aria-expanded',open);
+  const open=$('menu').hidden;$('menu').hidden=!open;$('send').setAttribute('aria-expanded',open);tell('');
 });
 $('share').addEventListener('click',async()=>{try{await save();tell('Card saved.')}catch{tell("Couldn't save it here. A screenshot works too.")}});
 
