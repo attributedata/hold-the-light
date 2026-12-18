@@ -183,6 +183,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 #biz dd{margin:0}
 #biz .close{font-size:clamp(20px,3.6vw,25px);line-height:1.4;font-weight:600}
 #biz .row{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 14px}
+#reach{margin-top:36px;border-top:4px solid var(--coral);padding-top:16px}
+#reach h3{font-size:20px;margin-bottom:14px}
+#reach .f{display:grid;gap:14px 20px;grid-template-columns:minmax(0,1fr)}
+#reach .f label{font-weight:600;font-size:15px}
+#reach .f input{display:block;width:100%;margin-top:5px;font:500 17px/1.3 Figtree,system-ui,sans-serif;min-height:50px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+#reach .ok{display:flex;gap:12px;align-items:flex-start;margin:18px 0;line-height:1.45;cursor:pointer}
+#reach .ok input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--red)}
+#cMsg{font-weight:600;min-height:1.5em;margin:12px 0 6px}
+@media(min-width:640px){#reach .f{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #biz .alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
 @media(min-width:800px){#biz dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
@@ -195,8 +204,21 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
     <div><dt>Their story</dt><dd>Who they are across channels and over time, with their consent.</dd></div>
   </dl>
   <p class="close">That’s the start of products and experiences that matter to them. Let’s make one together in 2027.</p>
-  <div class="row"><a class="btn" id="bizWa" target="_blank" rel="noopener">Talk to us on WhatsApp</a><a class="btn alt" id="bizMail">Email us</a></div>
+  <div class="row"><a class="btn" id="bizWa" target="_blank" rel="noopener">Talk to Jo on WhatsApp</a><a class="btn alt" id="bizMail">Email us</a></div>
   <p class="small">+65 9326 7079, contactus@attributedata.com</p>
+  <form id="reach">
+    <h3>Or ask us to get in touch</h3>
+    <div class="f">
+      <label for="cName">Name<input id="cName" maxlength="60" autocomplete="name" required></label>
+      <label for="cCo">Company<input id="cCo" maxlength="80" autocomplete="organization"></label>
+      <label for="cTel">Mobile number<input id="cTel" type="tel" maxlength="20" autocomplete="tel"></label>
+      <label for="cMail">Email<input id="cMail" type="email" maxlength="120" autocomplete="email"></label>
+    </div>
+    <label class="ok" for="cOk"><input id="cOk" type="checkbox" required><span id="cText">Attribute Data may use these details to contact me about working together.</span></label>
+    <button id="cGo">Send to Jo</button>
+    <p id="cMsg" role="status"></p>
+    <p class="small">A number or an email is enough. These details never appear on the board. To have them deleted, write to contactus@attributedata.com.</p>
+  </form>
 </section>
 
 <style>
@@ -208,7 +230,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 #chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
 #chips button{background:#fff;color:var(--ink);font-size:15px;min-height:44px;padding:9px 16px}
 #acts{display:flex;flex-wrap:wrap;gap:10px}
-#acts>*{flex:1 1 200px}
+#acts>*{flex:1 1 130px}
+#acts #send{flex-basis:100%;background:var(--red);min-height:58px;font-size:19px}
+#acts #share,#acts #jo{flex-basis:45%}
 #acts .alt{background:#fff;color:var(--ink)}
 #status{min-height:1.6em;margin:12px 0 0;font-weight:600}
 #card{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:18px;transform:rotate(1.5deg);box-shadow:10px 12px 0 rgba(8,37,45,.22)}
@@ -222,11 +246,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
       <input id="oneIn" maxlength="48" autocomplete="off" placeholder="Dinner with no phones">
       <div id="chips"></div>
       <div id="acts">
-        <a class="btn" id="li" target="_blank" rel="noopener">Share on LinkedIn</a>
-        <button id="ig">Share on Instagram</button>
-        <a class="btn alt" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <button id="send" hidden>Share my card</button>
+        <a class="btn" id="li" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn" id="tg" target="_blank" rel="noopener">Telegram</a>
+        <button id="ig">Instagram</button>
         <button class="alt" id="share">Save the card</button>
-        <a class="btn alt" id="mail" hidden>Tell us by email</a>
+        <a class="btn alt" id="jo" target="_blank" rel="noopener">Talk to Jo</a>
       </div>
       <p id="status" role="status"></p>
     </div>
@@ -276,7 +302,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
     <div><dt>Why the boat has eyes</dt><dd>Cargo boats on the Singapore River had eyes painted on the bow. They doubled as load lines, showing when the boat was full. In the game they follow whatever has the boat’s attention. <a href="https://www.roots.gov.sg/Collection-Landing/listing/1193277" target="_blank" rel="noopener">National Heritage Board</a></dd></div>
     <div><dt>Why there’s no timer</dt><dd>The sun is the clock. It clears the horizon as the crossing ends.</dd></div>
     <div><dt>How the distance is worked out</dt><dd>30 metres a second in the middle of the light, 22 at its edge, 8 outside it. Soup from home adds another 8 for six seconds. The longest possible crossing is 1,338 metres.</dd></div>
-    <div><dt>Who made it</dt><dd>The team at Attribute Data, with AI doing much of the building. The studies are linked so anyone can check them. There are no trackers on this page. The board stores a boat’s name, its result and whether the message from home was opened.</dd></div>
+    <div><dt>Who made it</dt><dd>The team at Attribute Data, with AI doing much of the building. The studies are linked so anyone can check them. There are no trackers on this page. The board stores a boat’s name, its result and whether the message from home was opened. Contact details are only kept when someone sends them.</dd></div>
   </dl>
 </section>
 
@@ -302,7 +328,7 @@ const CONFIG={
   url:'',        // public address of the game, filled in by build.py
   linkedin:'attributedata', linkedinPage:'https://www.linkedin.com/company/6426797',
   instagram:'attributedatasg',
-  /* Publishable by design: this key can only call the three board functions in db/001_board.sql. */
+  /* Publishable by design: this key can only call the functions in db/, and none of them can read contact details. */
   board:'https://qjfxvgbdyhhyfgcblmfe.supabase.co', key:'sb_publishable_nBBM1N9vMxECJrPPYIgU6A_tmVt-7yj'
 };
 
@@ -675,6 +701,17 @@ function reveal(said){
 }
 for(const q of $('quiz').children)q.addEventListener('click',()=>reveal(q.textContent));
 
+/* ---------- Contact details: write-only, kept apart from the board ---------- */
+const SNAG={contact:'A mobile number or an email is needed.',phone:'That number looks off. Try it with the country code, such as +65.',email:'That email looks off.',name:'A name is needed.',busy:'Too many at once. Try again in a minute.'};
+$('reach').addEventListener('submit',async e=>{e.preventDefault();
+  const v=i=>$(i).value.trim(), m=x=>{$('cMsg').textContent=x};
+  if(!v('cTel')&&!v('cMail')){m(SNAG.contact);$('cTel').focus();return}
+  if(window.claude?.use){m('This preview doesn’t take contact details. The live page does.');return}
+  $('cGo').disabled=true;m('Sending…');
+  try{await rpc('leave_contact',{p_name:v('cName'),p_company:v('cCo'),p_phone:v('cTel'),p_email:v('cMail'),p_consent:$('cText').textContent});$('reach').reset();m('Thank you. Jo will be in touch.')}
+  catch(x){m(SNAG[x.message]||'That didn’t go through. WhatsApp and email above still work.')}
+  $('cGo').disabled=false});
+
 /* ---------- Work checks ---------- */
 for(const [h,p] of CHECKS){const li=document.createElement('li'),a=document.createElement('h3'),q=document.createElement('p');a.textContent=h;q.textContent=p;li.append(a,q);$('checks').append(li)}
 async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch{
@@ -712,16 +749,17 @@ let file=null,redo=0;
 /* The picture is made ahead of the tap, because phones only open the share sheet straight from a tap. */
 let made='';
 function ready(){const now=[val(),name,res&&res.metres,document.fonts?.status].join('|');if(now===made)return;made=now;file=null;clearTimeout(redo);redo=setTimeout(()=>$('card').toBlob(b=>{if(b)file=new File([b],NAME,{type:'image/jpeg'})},'image/jpeg',.9),150)}
+const GAME='Hi Jo, this is from the Hold the light game.';
+const chat=text=>`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
 function sync(){
   card();ready();
-  const num=CONFIG.whatsapp.replace(/\D/g,'');
-  $('wa').href='https://wa.me/'+num+'?text='+encodeURIComponent(words()+(num?'':link()));
-  $('wa').textContent=num?'Tell us on WhatsApp':'Send on WhatsApp';
-  $('li').href=CONFIG.url?'https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(CONFIG.url):'https://www.linkedin.com/feed/';
-  if(CONFIG.email){$('mail').hidden=false;$('mail').href=`mailto:${CONFIG.email}?subject=${encodeURIComponent('One thing for 2027')}&body=${encodeURIComponent(words())}`}
+  const u=encodeURIComponent(CONFIG.url);
+  $('li').href='https://www.linkedin.com/sharing/share-offsite/?url='+u;
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(words()+link());
+  $('tg').href=`https://t.me/share/url?url=${u}&text=${encodeURIComponent(words())}`;
+  $('jo').href=chat(`${GAME} ${res?`${name?`My boat ${name}`:'My boat'} made ${num(res.metres)} metres. `:''}In 2027, my attention goes to: ${val()}.`);
 }
-const HELLO='Hello Attribute Data, we played Hold the light and would like to talk about our customers.';
-$('bizWa').href=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(HELLO)}`;$('bizMail').href=`mailto:${CONFIG.email}?subject=${encodeURIComponent('After Hold the light')}&body=${encodeURIComponent(HELLO)}`;
+$('bizWa').href=chat(`${GAME} I'd like to talk about our customers.`);$('bizMail').href=`mailto:${CONFIG.email}?subject=${encodeURIComponent('From the Hold the light game')}&body=${encodeURIComponent(`${GAME} I'd like to talk about our customers.`)}`;
 $('liPage').href=CONFIG.linkedinPage;$('igPage').href=`https://www.instagram.com/${CONFIG.instagram}/`;
 inp.addEventListener('input',sync);
 let saver=null;Promise.resolve(window.claude?.use?.('downloads')).then(d=>{saver=d||null}).catch(()=>{});
@@ -737,13 +775,19 @@ async function save(){
 async function sheet(after){
   try{await navigator.share({files:[file]});tell(after)}catch(e){if(e.name!=='AbortError')throw e;tell('')}
 }
-$('li').addEventListener('click',async e=>{
-  const copied=copy(caption('linkedin')), tag=`For a live tag, type @${CONFIG.linkedin} and pick Attribute Data.`;
-  if(phone()){e.preventDefault();tell(`Pick LinkedIn, then paste the caption. ${tag}`);
-    try{await sheet(`Caption copied, ready to paste. ${tag}`);return}catch{open_($('li').href)}}
-  tell((await copied?'Caption copied. Paste it into the post. ':'')+tag);
+$('li').addEventListener('click',async()=>{
+  const ok=await copy(caption('linkedin'));
+  tell((ok?'Caption copied. Paste it above the picture. ':'')+`For a live tag, type @${CONFIG.linkedin} and pick Attribute Data.`);
 });
-const open_=u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.click()};
+/* Phones: one button opens the phone's own share menu with the card and the link. */
+const menu=()=>{try{return !window.claude&&matchMedia('(pointer:coarse)').matches&&!!navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],NAME,{type:'image/jpeg'})]})}catch{return false}};
+$('send').hidden=!menu();
+$('send').addEventListener('click',async()=>{
+  if(!file){tell('The card is still drying. Try again.');return}
+  copy(words()+link());
+  try{await navigator.share({files:[file],text:words()+link()});tell('The words and link are copied too, in case the app dropped them.')}
+  catch(e){if(e.name!=='AbortError')tell('The share menu is blocked here. The buttons below still work.')}
+});
 $('ig').addEventListener('click',async()=>{
   const copied=copy(caption('instagram'));
   if(phone()){tell('Pick Instagram, then paste the caption. The tag is in it.');

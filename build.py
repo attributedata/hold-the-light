@@ -20,12 +20,12 @@ html = (root / 'src/index.html').read_text()
 og = '\n'.join([
     '<meta property="og:type" content="website">',
     '<meta property="og:site_name" content="Attribute Data">',
-    '<meta property="og:title" content="Hold the light">',
-    '<meta property="og:description" content="A little game about attention from the team at Attribute Data. It takes 45 seconds.">',
+    '<meta property="og:title" content="Hold the light: a 45-second game about attention">',
+    '<meta property="og:description" content="Six messages, one that matters, and something in the water. Season’s greetings from the team at Attribute Data.">',
     f'<meta property="og:url" content="{site}/">',
-    f'<meta property="og:image" content="{site}/preview.jpg">',
-    '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
-    '<meta property="og:image:alt" content="A red river boat with painted eyes sailing out of a sunrise">',
+    f'<meta property="og:image" content="{site}/card.jpg">',
+    '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">',
+    '<meta property="og:image:alt" content="A red river boat with painted eyes at sunrise, and the words Hold the light">',
     '<meta name="twitter:card" content="summary_large_image">'])
 csp = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; '
        'style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src https://qjfxvgbdyhhyfgcblmfe.supabase.co; base-uri \'none\'; form-action \'none\'">')
@@ -33,7 +33,7 @@ assert html.count("url:''") == 1
 html = (html.replace('/*FONTS*/', css)
         .replace('<!--LOGO-->', (root / 'brand/logo-path.txt').read_text()))
 PREVIEW = 'https://claude.ai/artifact/EacUeoXg3LxsJ4frnKVwB6'
-for folder, head, url in (('dist', '', PREVIEW), ('docs', csp + '\n' + og, site + '/')):
+for folder, head, url in (('dist', '<link rel="artifact-thumbnail" href="card.jpg">', PREVIEW), ('docs', csp + '\n' + og, site + '/')):
     (root / folder).mkdir(exist_ok=True)
     (root / folder / 'index.html').write_text(html.replace('<!--OG-->', head).replace("url:''", f"url:'{url}'"))
 (root / 'docs/.nojekyll').touch()

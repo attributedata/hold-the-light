@@ -85,7 +85,8 @@ async def main():
             print('follows well', await play(q, 1, lambda home: home, 'phone'))
             print('phone board', await board(q, ['http://x.sg', 'call 91234567', 'Kopi Express']))
             await q.fill('#oneIn', 'Reading with my kids before bed'); await q.screenshot(path=SHOT / 'phone-end.png', full_page=True)
-            print('wa', await q.get_attribute('#wa', 'href'))
+            [print(i, __import__('urllib.parse').parse.unquote(await q.get_attribute('#' + i, 'href'))) for i in ()]
+            for i in ('wa', 'tg', 'jo', 'li', 'bizWa'): print(i, repr(__import__('urllib.parse').parse.unquote(await q.get_attribute('#' + i, 'href'))))
             await q.locator('#card').screenshot(path=SHOT / 'card.png')
             print('removed', await unlog(q)); await q.click('#again'); print('replay mode', await q.evaluate('holdTheLight.get().mode'))
         async def desk():
@@ -119,9 +120,10 @@ async def main():
             await asyncio.sleep(4.2); await T('touchStart', [(285, 690, 1), (195, 45, 2)]); await asyncio.sleep(.1)
             print('touch steers', round(b1 - b0, 2), 'second finger opens', await q.evaluate('holdTheLight.get().plan[0].opened'), 'page stayed put', await q.evaluate('scrollY') == 0)
             q = await newpage(390, 760, has_touch=True, is_mobile=True)
-            await q.evaluate("window.S=[];navigator.canShare=()=>true;navigator.share=async d=>{S.push([d.files[0].name,d.files[0].size>20000,navigator.userActivation.isActive])};0")
+            await q.evaluate("window.S=[];navigator.canShare=()=>true;navigator.share=async d=>{S.push([d.files[0].name,d.files[0].size>20000,navigator.userActivation.isActive,d.text||''])};0")
             await q.tap('#skip'); await asyncio.sleep(.6)
-            for id in ('#li', '#ig'): await q.tap(id); await asyncio.sleep(.4); print('phone share', id, await q.evaluate('S.at(-1)'), '|', await q.inner_text('#status'))
+            await q.evaluate("document.getElementById('send').hidden=false")
+            for id in ('#send', '#ig'): await q.tap(id); await asyncio.sleep(.4); print('phone share', id, await q.evaluate('S.at(-1)'), '|', await q.inner_text('#status'))
             print('stayed on page', await q.evaluate("location.protocol")); await q.screenshot(path=SHOT / 'skip-end.png', full_page=True)
             q = await newpage(844, 390); await q.click('#start'); await asyncio.sleep(3)
             print('landscape stage fits', await q.evaluate("document.getElementById('stage').clientHeight") == 390); await q.screenshot(path=SHOT / 'land.png')
@@ -138,7 +140,12 @@ async def main():
             await q.route('**/rpc/board', lag); await play(q, .9, lambda home: False, '')
             print('slow first read', await board(q, ['Slow Boat'])); await asyncio.sleep(3.2)
             await q.click('#quiz button:nth-child(1)'); await asyncio.sleep(.5); print('quiz:', await q.inner_text('#verdict'), await q.evaluate("document.getElementById('quiz').hidden"))
-            print('biz links', await q.get_attribute('#bizWa','href'), await q.get_attribute('#bizMail','href'))
+            for tel, mail in (('', ''), ('123', ''), ('', 'x@y')):
+                await q.fill('#cName', 'Test'); await q.fill('#cTel', tel); await q.evaluate("document.getElementById('cMail').type='text'"); await q.fill('#cMail', mail); await q.check('#cOk'); await q.click('#cGo'); await asyncio.sleep(1.2)
+                print('contact', repr(tel), repr(mail), '->', await q.inner_text('#cMsg'))
+            await q.route('**/rpc/leave_contact', lambda r: r.fulfill(status=200, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}, content_type='application/json', body='true'))
+            await q.fill('#cTel', '+65 8123 4567'); await q.fill('#cMail', ''); await q.click('#cGo'); await asyncio.sleep(.5); print('contact ok ->', await q.inner_text('#cMsg'), '| cleared', await q.input_value('#cTel') == '')
+            await q.locator('#biz').screenshot(path=SHOT / 'biz.png'); await q.locator('#one').screenshot(path=SHOT / 'one.png')
             await q.locator('#after2').screenshot(path=SHOT / 'otters.png')
             print('still on the board', await q.evaluate("document.querySelectorAll('#rows .me').length") == 1)
         try:
