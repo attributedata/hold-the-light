@@ -318,8 +318,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 </style>
 <section class="band" id="after2">
   <h2>Something else was out there</h2>
-  <p id="ask">While the boat was crossing, something swam past. It happened more than once. How many times?</p>
-  <div id="quiz"><button data-n="0">I saw nothing</button><button data-n="1">Once</button><button data-n="2">Twice</button><button data-n="3">3 times</button><button data-n="4">4 times</button><button data-n="5">5 times</button></div>
+  <p id="ask">Groups of cute otters swam past! How many groups did you spot?</p>
+  <div id="quiz"><button data-n="0">None</button><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button></div>
   <div id="answer" hidden>
     <canvas id="raft" role="img" aria-label="Three otters swimming"></canvas>
     <h3 id="verdict" tabindex="-1"></h3>
@@ -415,6 +415,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 const CONFIG={
   whatsapp:'6593267079',
   email:'joannateo@attributedata.com',
+  short:'attributedata.vercel.app', // easy-to-type address printed on the card. It forwards to the game
   url:'',        // public address of the game, filled in by build.py
   linkedin:'attributedata', linkedinPage:'https://www.linkedin.com/company/6426797',
   instagram:'attributedata',
@@ -784,8 +785,8 @@ const swim=n=>{if(!rafting)return;raft(n);if(!calmMotion)requestAnimationFrame(s
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function reveal(said){
   const n=swims.length;$('quiz').hidden=true;$('answer').hidden=false;
-  $('verdict').textContent=said===undefined?'Otters. Two to five groups swim past in every crossing.':
-    said===n?`${n} groups of otters, correct.`:`${n} groups of otters. You ${said?'counted '+said:'missed them all'}.`;
+  $('verdict').textContent=said===undefined?'Groups of cute otters swim past in every crossing!':
+    said===n?`${n} groups. You spotted them all!`:`${n} groups. You ${said?'counted '+said:'missed them all'}.`;
   if(said!==undefined){const busy=swims.filter(o=>events.some(v=>v.t<o.z-.5&&v.t+PING>o.a+.5)).length;
     $('when').textContent=`They swam by at ${list(swims.map(o=>clock(o.a)))}. ${busy===1?'One of them':busy+' of them'} passed while a message was on the screen.`}
   $('when').hidden=said===undefined;
@@ -847,9 +848,9 @@ function card(){
   c.fillStyle='#fff';c.fillRect(0,h-168,w,168);
   c.save();c.translate(52,h-120);c.scale(1.22,1.22);c.fillStyle='#242056';c.fill(LOGO,'evenodd');c.restore();
   c.textAlign='right';c.fillStyle='#08252d';c.font='700 31px Figtree,sans-serif';
-  c.fillText('Play Hold the light',w-52,h-104,560);
-  c.font='500 27px Figtree,sans-serif';c.fillText('@'+CONFIG.instagram,w-52,h-66);
-  if(CONFIG.url&&!CONFIG.url.includes('claude.ai'))c.fillText(CONFIG.url.replace(/^https?:\/\/|\/$/g,''),w-52,h-30);
+  c.font='500 27px Figtree,sans-serif';c.fillText('Play Hold the light at',w-52,h-112,560);
+  c.font='700 38px Figtree,sans-serif';c.fillText(CONFIG.short,w-52,h-70,600);
+  c.font='500 27px Figtree,sans-serif';c.fillText('@'+CONFIG.instagram,w-52,h-30);
 }
 const place=()=>{const me=posted&&data&&data.rows.find(r=>r.me);return me&&res&&data.total>4&&me.metres===res.metres?`, no. ${me.rank} of ${data.total} on the board`:''};
 const link=()=>CONFIG.url?`\n\n${CONFIG.url}`:'';

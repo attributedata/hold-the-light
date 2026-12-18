@@ -9,6 +9,9 @@ Year-end game for Attribute Data clients and partners. One static page, with a s
 - Logo: `brand/trace.py` made the vector version from the 295x63 website logo. Swap in an official SVG if there is one
 - Greeting by name: add `#to=Mei+Ling` to the link. The name stays in the browser and never reaches the server.
 
+## The short address
+The card prints `CONFIG.short`. Today that is attributedata.vercel.app, a Vercel project named `attributedata` that only forwards to the game. To use attributedata.com/light instead, forward it to `https://attributedata.github.io/hold-the-light/?s=im`, change `CONFIG.short` and rebuild. Keep the old one forwarding, because saved cards carry it.
+
 ## The board
 Supabase project `hold-the-light` (Singapore). The page can only call `board`, `log_crossing`, `remove_crossing` and `get_in_touch`. The tables sit in a private schema. The database works out the distance from the steering trace, and keeps each browser's best run. The tally stays up: `db/005_keep_board.sql` took away the closing date and the January wipe that `db/001_board.sql` set up.
 - Hide a name: set `hidden` to true on its row in `private.crossings`
@@ -17,7 +20,7 @@ Supabase project `hold-the-light` (Singapore). The page can only call `board`, `
 
 ## Counting (Google Analytics)
 Put the measurement ID in `GA` at the top of `build.py` and rebuild. Empty means nothing is counted. Google's script runs in `count.html`, a hidden frame that can't see the game, the links or the form. It only gets what `track()` passes on (`src/track.js`). Never pass names, boat names, contact details or anything typed: Google's terms count names and usernames as personal data. `board_log` carries `player_code`, the first 8 characters of `token_hash` in `private.crossings`, so a boat's name can be looked up on our side.
-- Where visits come from: `?s=wa` WhatsApp, `?s=em` Outlook email, `?s=mc` Mailchimp, `?s=sh` shared by a player. Put it before `#to=Name`.
+- Where visits come from: `?s=wa` WhatsApp, `?s=em` Outlook email, `?s=mc` Mailchimp, `?s=sh` shared by a player, `?s=im` typed from the card image (the short address adds this). Put it before `#to=Name`.
 - Pages: each part of the scroll sends a page view of its own, such as `/hold-the-light/customers`, the first time someone stays on it for a second. `section_time` carries the seconds
 - Events: game_start, game_finish, game_skip, message_open, board_log, section_time, quiz_answer, card_save, share, follow_click, contact_click, website_click, generate_lead, feedback_send, music_toggle
 

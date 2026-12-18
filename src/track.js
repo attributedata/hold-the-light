@@ -3,7 +3,7 @@
    or anything a player typed. Off in previews, in automated tests, for browsers that ask not to be tracked,
    and for anyone who turns it off in "How the game was made". */
 const GA='';
-const FROM={wa:['whatsapp','message'],em:['email','email'],mc:['mailchimp','email'],sh:['player','share']};
+const FROM={wa:['whatsapp','message'],em:['email','email'],mc:['mailchimp','email'],sh:['player','share'],im:['card','image']};
 const counter={sync(){},frame:null,ready:false,queue:[],
   allowed(){return !!GA&&/^https?:$/.test(location.protocol)&&!navigator.webdriver&&!navigator.globalPrivacyControl&&navigator.doNotTrack!=='1'&&store.get('count')!=='off'},
   /* view: true sends a page view. Otherwise later events are just filed under the part the player is in. */
