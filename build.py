@@ -31,7 +31,8 @@ csp = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'
        'style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src https://qjfxvgbdyhhyfgcblmfe.supabase.co; base-uri \'none\'; form-action \'none\'">')
 assert html.count("url:''") == 1
 html = (html.replace('/*FONTS*/', css)
-        .replace('<!--LOGO-->', (root / 'brand/logo-path.txt').read_text()))
+        .replace('<!--LOGO-->', (root / 'brand/logo-path.txt').read_text())
+        .replace('/*<!--MUSIC-->*/', (root / 'src/music.js').read_text()))
 PREVIEW = 'https://claude.ai/artifact/EacUeoXg3LxsJ4frnKVwB6'
 for folder, head, url in (('dist', '<link rel="artifact-thumbnail" href="card.jpg">', PREVIEW), ('.', csp + '\n' + og, site + '/'), ('docs', csp + '\n' + og, site + '/')):
     (root / folder).mkdir(exist_ok=True)

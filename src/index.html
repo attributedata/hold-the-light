@@ -46,6 +46,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 #msg.read{background:var(--ink);color:#fff}
 #msg.read.home{background:var(--sun);color:var(--ink)}
 @keyframes drop{from{transform:translate(-50%,-110%)}}
+#snd{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));min-height:44px;min-width:44px;padding:8px 14px 8px 11px;gap:7px;font-size:15px;background:rgba(8,37,45,.72);touch-action:manipulation}
+#snd svg{width:22px;height:22px;flex:none}
+#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{display:none}
+.play #snd{padding:11px}.play #snd span{display:none}.end #snd{display:none}
+@media(max-width:520px){#snd{padding:11px}#snd span{display:none}}
 #endhead{position:absolute;left:0;right:0;top:0;padding:clamp(20px,4vh,40px) 20px 0;text-align:center;color:var(--ink)}
 #endhead h2{font-size:clamp(38px,10vw,68px);line-height:1;outline:none}
 #endhead p{margin:10px auto 0;font-weight:600;font-size:18px}
@@ -61,9 +66,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
     <div class="go">
       <button id="start" aria-describedby="keys">Cast off</button>
       <button id="skip">Open the logbook</button>
-      <span class="sr" id="keys">Arrow keys steer the boat towards the light. Enter opens a message.</span>
+      <span class="sr" id="keys">Arrow keys steer the boat towards the light. Enter opens a message. M turns the music on or off.</span>
     </div>
   </div>
+  <button id="snd" aria-pressed="true" aria-label="Music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/><path class="off" d="M3 3l18 18" stroke="#ffc845" stroke-width="3"/></svg><span class="on">Music on</span><span class="off">Music off</span></button>
   <button id="msg" hidden><i></i><b></b><span></span></button>
   <div id="live" class="sr" role="status"></div>
   <div id="endhead" hidden><h2 id="headline" tabindex="-1"></h2><p id="subline"></p></div>
@@ -344,6 +350,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
     <div><dt>Why the boat has eyes</dt><dd>Cargo boats on the Singapore River had eyes painted on the bow. They doubled as load lines, showing when the boat was full. In the game they follow whatever has the boat’s attention. <a href="https://www.roots.gov.sg/Collection-Landing/listing/1193277" target="_blank" rel="noopener">National Heritage Board</a></dd></div>
     <div><dt>Why there’s no timer</dt><dd>The sun is the clock. It clears the horizon as the crossing ends.</dd></div>
     <div><dt>How the distance is worked out</dt><dd>30 metres a second in the middle of the light, 22 at its edge, 8 outside it. Soup from home adds another 8 for six seconds. The longest possible crossing is 1,338 metres.</dd></div>
+    <div><dt>What the music does</dt><dd>It was written for this crossing and lasts exactly as long. The beat drops away for the quiet stretch, and everything sounds under water when the boat leaves the light. The last chord waits for the finish.</dd></div>
     <div><dt>Who made it</dt><dd>The team at Attribute Data, with AI doing much of the building. The studies are linked so anyone can check them. There are no trackers on this page. The board stores a boat’s name, its result and whether the message from home was opened. Contact details are only kept when someone sends them.</dd></div>
   </dl>
 </section>
@@ -586,12 +593,13 @@ function play(dt){
   const aim=msg?[clamp(-b*.6,-.6,.6),-1]:[clamp((L-b)*2.6,-1,1),.15];look=look.map((v,i)=>mix(v,aim[i],.16));
   const due=plan.find(m=>!m.seen&&t>=m.t);if(due){due.seen=true;show(due)}
   if(msg&&t>(msg.opened?readTo:msg.t+PING))hide();
+  music.step();
   if(t>=END)finish();
 }
 
 /* ---------- Messages ---------- */
 let plan=[],calmUntil=0;
-function show(m){msg=m;const el=$('msg');el.className='';el.children[0].textContent=m.ic;el.children[0].style.background=m.col;el.children[1].textContent=m.from;el.children[2].textContent=m.text;
+function show(m){msg=m;music.ping();const el=$('msg');el.className='';el.children[0].textContent=m.ic;el.children[0].style.background=m.col;el.children[1].textContent=m.from;el.children[2].textContent=m.text;
   el.hidden=false;$('live').textContent=`${m.from}: ${m.text}`;try{navigator.vibrate&&navigator.vibrate(25)}catch{}}
 function hide(){msg=null;$('msg').hidden=true}
 function open(){
@@ -615,11 +623,13 @@ stage.addEventListener('pointermove',e=>{if(mode!=='play')return;
 for(const n of['pointerup','pointercancel'])stage.addEventListener(n,e=>{if(steer&&steer.id===e.pointerId)steer=null});
 stage.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')steer=null});
 addEventListener('keydown',e=>{if(mode!=='play')return;const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(k==='m'&&!e.repeat&&!e.ctrlKey&&!e.metaKey){music.set(!music.on);return}
   if(['ArrowLeft','ArrowRight','a','d'].includes(k)){keys[k]=true;steer=null;e.preventDefault()}
   if((k==='Enter'||k===' ')&&!e.repeat){e.preventDefault();open()}});
 addEventListener('keyup',e=>{delete keys[e.key.length===1?e.key.toLowerCase():e.key]});
 addEventListener('blur',()=>{keys={}});
 
+/*<!--MUSIC-->*/
 /* ---------- Flow ---------- */
 function begin(){
   ph=[Math.random()*TAU,Math.random()*TAU];
@@ -627,9 +637,9 @@ function begin(){
   plan=SLOTS.map((s,i)=>({...(i===at?HOME:noise[i<at?i:i-1]),t:s,opened:false,seen:false}));
   events=plan;samples=[];errs=[];homeAt=null;t=0;b=target=push=0;calm=0;calmUntil=0;nextS=0;lit=1;steer=null;keys={};flow=steered=cue=0;hide();
   mode='play';stage.className='play';$('intro').hidden=true;$('after').hidden=true;$('endhead').hidden=true;
-  document.body.style.overflow='hidden';scrollTo(0,0);document.activeElement&&document.activeElement.blur();fit();
+  document.body.style.overflow='hidden';scrollTo(0,0);document.activeElement&&document.activeElement.blur();fit();music.start();
 }
-function finish(){res={...analyse(samples,events),metres:metres(errs,homeAt),lost:losses(errs,events,homeAt)};end()}
+function finish(){res={...analyse(samples,events),metres:metres(errs,homeAt),lost:losses(errs,events,homeAt)};music.finish();end()}
 function end(){
   hide();mode='end';t=0;b=push=0;lit=1;calm=0;stage.className='end';
   $('intro').hidden=true;document.body.style.overflow='';$('endhead').hidden=false;$('after').hidden=false;
@@ -839,7 +849,7 @@ const boot=d=>{if(d){if(d.one)inp.value=d.one;if(d.who)$('who').value=d.who}sync
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 const ro=new ResizeObserver(()=>{fit();chart()});ro.observe(stage);
 document.fonts&&document.fonts.ready.then(sync);
-window.holdTheLight={get:()=>({mode,t,b,L:lane(t),msg,res,plan,errs,homeAt,token}),lane,scene,metres};
+window.holdTheLight={get:()=>({mode,t,b,L:lane(t),msg,res,plan,errs,homeAt,token}),lane,scene,metres,music,band,score,under};
 requestAnimationFrame(frame);
 }
 </script>

@@ -64,6 +64,30 @@ async def unlog(q):
     await q.click('#off'); await until(q, lambda m: m == 'Removed.')
     return await q.inner_text('#bmsg'), await q.evaluate("document.querySelectorAll('#rows .me').length")
 
+async def music(b):
+    """Starts with the tap, follows the light, can be switched off and stays off."""
+    q = await (await b.new_context(viewport={'width': 390, 'height': 760})).new_page(); E = []; q.on('pageerror', lambda e: E.append(str(e)))
+    await q.goto(URL); g = "(()=>{const m=holdTheLight.music;return{on:m.on,ctx:m.A&&m.A.state,i:m.i,vol:m.b&&+m.b.master.gain.value.toFixed(2),cut:m.b&&Math.round(m.b.water.frequency.value)}})()"
+    assert (await q.evaluate(g))['ctx'] is None, 'no sound before the tap'
+    sc = await q.evaluate("(()=>{const s=holdTheLight.score();return[s.length,s.every(n=>n.t>=0&&n.t<46),s.filter(n=>n.k==='kick'&&n.t>=23&&n.t<31.6).length]})()"); assert sc[1] and sc[2] == 0
+    box = await q.locator('#stage').bounding_box(); U = min(box['width'] * .5, box['height'] * .42); await q.click('#start'); seen = {}
+    for k in range(260):
+        s = await q.evaluate("(()=>{const g=holdTheLight.get();return[g.t,g.L]})()"); off = 4.5 < s[0] < 6.5
+        await q.mouse.move(box['x'] + box['width'] / 2 + U * (s[1] + (.75 if s[1] < 0 else -.75) * off), box['y'] + box['height'] * .8)
+        if 4 < s[0] < 4.4: seen['in light'] = await q.evaluate(g)
+        if 6 < s[0] < 6.4: seen['outside'] = await q.evaluate(g)
+        if s[0] > 7.5: break
+        await asyncio.sleep(.03)
+    await q.keyboard.press('m'); await asyncio.sleep(.7); seen['off'] = await q.evaluate(g)
+    await q.click('#snd'); await asyncio.sleep(.5); seen['on again'] = await q.evaluate(g)
+    await q.screenshot(path=SHOT / 'music-play.png'); await q.click('#snd'); await q.reload(); seen['after reload'] = await q.evaluate(g)
+    print('music', sc, json.dumps(seen)); assert not E, E
+    assert seen['in light']['cut'] > 5000 > 2000 > seen['outside']['cut'] and seen['off']['vol'] < .05 < .8 < seen['on again']['vol'] and not seen['after reload']['on']
+    for w in (320, 360, 390, 844):
+        await q.set_viewport_size({'width': w, 'height': 390 if w == 844 else 640}); await asyncio.sleep(.2)
+        print(w, 'music button clear', await q.evaluate("(()=>{const r=e=>document.querySelector(e).getBoundingClientRect(),a=r('#snd');return['#start','#skip','#intro p'].every(x=>{const b=r(x);return a.left>=b.right||a.right<=b.left||a.top>=b.bottom||a.bottom<=b.top})})()"))
+        if w in (320, 844): await q.screenshot(path=SHOT / f'music-{w}.png')
+
 async def main():
     src = (root / 'src/index.html').read_text()
     logic = re.search(r'/\*LOGIC-START\*/(.*?)/\*LOGIC-END\*/', src, re.S)[1]
@@ -157,5 +181,6 @@ async def main():
         finally:
             for x in boats: await pg.request.post(API + 'remove_crossing', data={'p_token': x}, headers={'apikey': KEY})
             print('board after cleanup', await (await pg.request.post(API + 'board', data={}, headers={'apikey': KEY})).json())
+        await music(b)
         print('errors', errs, 'outside requests', reqs); await b.close()
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())
