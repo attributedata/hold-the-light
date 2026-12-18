@@ -8,6 +8,8 @@ const counter={sync(){},frame:null,ready:false,queue:[],
   allowed(){return !!GA&&/^https?:$/.test(location.protocol)&&!navigator.webdriver&&!navigator.globalPrivacyControl&&navigator.doNotTrack!=='1'&&store.get('count')!=='off'},
   /* view: true sends a page view. Otherwise later events are just filed under the part the player is in. */
   page(p,view){track('virtual_page',{view,page:location.origin+location.pathname.replace(/[^/]*$/,'')+p,title:'Hold the light: '+PAGES[p]})},
+  /* From here on, this browser's events carry the player code. Null takes it off again. */
+  player(c){track('player',{code:c})},
   send(m){this.frame.contentWindow.postMessage(['htl',...m],location.origin)},
   start(){
     if(!this.allowed())return;
@@ -23,7 +25,7 @@ const counter={sync(){},frame:null,ready:false,queue:[],
   stop(){store.set('count','off');if(this.frame){this.frame.remove();this.frame=null;this.ready=false}
     const path=location.pathname.replace(/[^/]*$/,'');for(const c of document.cookie.split(';')){const n=c.split('=')[0].trim();if(/^_ga/.test(n))for(const d of['',`;domain=${location.hostname}`])document.cookie=`${n}=;max-age=0;path=${path}${d}`}}
 };
-function track(name,details={}){if(!counter.frame)return;if(name!=='virtual_page'&&name!=='section_time')counter.sync();const m=[name,details];counter.ready?counter.send(m):counter.queue.push(m)}
+function track(name,details={}){if(!counter.frame)return;if(!['virtual_page','player'].includes(name)&&name!=='section_time')counter.sync();const m=[name,details];counter.ready?counter.send(m):counter.queue.push(m)}
 /* ---------- What people read ----------
    The page is one long scroll, so each part counts as a page of its own the first time someone stays on it for a second.
    section_time adds up the seconds each part was in the middle of the screen. The clock stops when the tab is hidden

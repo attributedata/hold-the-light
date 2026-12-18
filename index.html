@@ -364,7 +364,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
     <div><dt>Why there’s no timer</dt><dd>The sun is the clock. It clears the horizon as the crossing ends.</dd></div>
     <div><dt>How the distance is worked out</dt><dd>30 metres a second in the middle of the light, 22 at its edge, 8 outside it. Soup from home adds another 8 for six seconds. The longest possible crossing is 1,338 metres.</dd></div>
     <div><dt>What the music does</dt><dd>It was written for this crossing and lasts exactly as long. The beat drops away for the quiet stretch, and everything sounds under water when the boat leaves the light. The last chord waits for the finish.</dd></div>
-    <div><dt>What we track</dt><dd>We use Google Analytics to count visits, which parts of the page people read and for how long, and the main actions, such as finishing, sharing or following, with a cookie that lasts 60 days. Google never gets a boat’s name, contact details or anything typed here. When a boat joins the board, Google gets a code, and we can match that code to the boat’s name. We may publish the overall numbers, never anything about one person. <button id="noCount">Turn this off for me</button></dd></div>
+    <div><dt>What we track</dt><dd>We use Google Analytics to count visits, which parts of the page people read and for how long, and the main actions, such as finishing, sharing or following, with a cookie that lasts 60 days. Google never gets a boat’s name, contact details or anything typed here. When a boat joins the board, its visits carry a code, and we can match that code to the boat’s name. We may publish the overall numbers, never anything about one person. <button id="noCount">Turn this off for me</button></dd></div>
     <div><dt>Who made it</dt><dd>The team at Attribute Data, with AI doing much of the building. The studies are linked so anyone can check them. The board stores a boat’s name, its result and whether the message from home was opened. Contact details are only kept when someone sends them.</dd></div>
   </dl>
 </section>
@@ -411,6 +411,8 @@ const counter={sync(){},frame:null,ready:false,queue:[],
   allowed(){return !!GA&&/^https?:$/.test(location.protocol)&&!navigator.webdriver&&!navigator.globalPrivacyControl&&navigator.doNotTrack!=='1'&&store.get('count')!=='off'},
   /* view: true sends a page view. Otherwise later events are just filed under the part the player is in. */
   page(p,view){track('virtual_page',{view,page:location.origin+location.pathname.replace(/[^/]*$/,'')+p,title:'Hold the light: '+PAGES[p]})},
+  /* From here on, this browser's events carry the player code. Null takes it off again. */
+  player(c){track('player',{code:c})},
   send(m){this.frame.contentWindow.postMessage(['htl',...m],location.origin)},
   start(){
     if(!this.allowed())return;
@@ -426,7 +428,7 @@ const counter={sync(){},frame:null,ready:false,queue:[],
   stop(){store.set('count','off');if(this.frame){this.frame.remove();this.frame=null;this.ready=false}
     const path=location.pathname.replace(/[^/]*$/,'');for(const c of document.cookie.split(';')){const n=c.split('=')[0].trim();if(/^_ga/.test(n))for(const d of['',`;domain=${location.hostname}`])document.cookie=`${n}=;max-age=0;path=${path}${d}`}}
 };
-function track(name,details={}){if(!counter.frame)return;if(name!=='virtual_page'&&name!=='section_time')counter.sync();const m=[name,details];counter.ready?counter.send(m):counter.queue.push(m)}
+function track(name,details={}){if(!counter.frame)return;if(!['virtual_page','player'].includes(name)&&name!=='section_time')counter.sync();const m=[name,details];counter.ready?counter.send(m):counter.queue.push(m)}
 /* ---------- What people read ----------
    The page is one long scroll, so each part counts as a page of its own the first time someone stays on it for a second.
    section_time adds up the seconds each part was in the middle of the screen. The clock stops when the tab is hidden
@@ -861,11 +863,11 @@ async function refresh(){const n=++asked;try{const d=await source.read();if(n===
 $('entry').addEventListener('submit',async e=>{e.preventDefault();
   const n=$('who').value.trim().replace(/\s+/g,' ');if(!n){say('A name first.');$('who').focus();return}
   if(!res||$('log1').disabled)return;$('log1').disabled=true;asked++;say('Logging…');
-  try{const d=await source.add(n),me=draw(d);posted=true;const at={rank:me?me.rank:0,metres:res.metres};code().then(c=>track('board_log',{...at,player_code:c}));store.set('name',n);$('entry').hidden=true;
+  try{const d=await source.add(n),me=draw(d);posted=true;const at={rank:me?me.rank:0,metres:res.metres};code().then(c=>{counter.player(c);track('board_log',{...at,player_code:c})});store.set('name',n);$('entry').hidden=true;
     say(me?`${me.metres>res.metres?`Best crossing stands at ${num(me.metres)} m. `:''}No. ${me.rank} of ${d.total}.`:'Logged.')}
   catch(x){say(WHY[x.message]||'The board is out of reach right now. The distance is still on the card below.')}
   $('log1').disabled=false});
-$('off').addEventListener('click',async()=>{asked++;try{draw(await source.remove());name='';$('who').value='';say('Removed.');$('entry').hidden=!res;sync()}catch{say('The board is out of reach right now. Try again in a minute.')}});
+$('off').addEventListener('click',async()=>{asked++;try{draw(await source.remove());counter.player(null);name='';$('who').value='';say('Removed.');$('entry').hidden=!res;sync()}catch{say('The board is out of reach right now. Try again in a minute.')}});
 $('who').value=store.get('name')||'';
 $('who').addEventListener('input',()=>{name=$('who').value.trim();sync()});
 
@@ -915,7 +917,7 @@ for(const s of ['The people at home','One deep hour a day','Fewer, better projec
 const LOGO=new Path2D($('logoPath').getAttribute('d'));
 function card(){
   const el=$('card'),c=el.getContext('2d'),w=1080,h=1350,D='"Dela Gothic One",Figtree,sans-serif';
-  scene(c,w,h,{t:2,day:1,hy:.54,by:.79,boat:1.05,b:0,lit:1,calm:0,look:[0,-.1],L:()=>0,name});
+  scene(c,w,h,{t:2,day:1,hy:res?.49:.54,by:res?.7:.79,boat:1.05,b:0,lit:1,calm:0,look:[0,-.1],L:()=>0,name});
   c.fillStyle='#08252d';c.textAlign='center';c.textBaseline='alphabetic';
   c.font='600 40px Figtree,sans-serif';c.fillText('In 2027, my attention goes to',w/2,118);
   let size=104,lines;
@@ -923,10 +925,13 @@ function card(){
     for(const wd of val().split(' ')){const n=cur?cur+' '+wd:wd;if(c.measureText(n).width>930&&cur){lines.push(cur);cur=wd}else cur=n}lines.push(cur);
     if((lines.length*size<=340&&lines.every(l=>c.measureText(l).width<=930))||size<=44)break}
   lines.forEach((l,i)=>c.fillText(l,w/2,150+size+i*size*1.12,960));
+  if(res){c.fillStyle='#ffc845';c.fillRect(0,h-342,w,174);c.fillStyle='#08252d';
+    c.font='600 38px Figtree,sans-serif';c.fillText(`${name||'This boat'} stayed in the light for`,w/2,h-282,960);
+    c.font=`400 74px ${D}`;c.fillText(`${res.held}% of the crossing`,w/2,h-200,960)}
   c.fillStyle='#fff';c.fillRect(0,h-168,w,168);
   c.save();c.translate(52,h-120);c.scale(1.22,1.22);c.fillStyle='#242056';c.fill(LOGO,'evenodd');c.restore();
   c.textAlign='right';c.fillStyle='#08252d';c.font='700 31px Figtree,sans-serif';
-  c.fillText(res?(name?name+', ':'')+num(res.metres)+' m at first light':'Hold the light',w-52,h-104,560);
+  c.fillText(res?num(res.metres)+' metres':'Hold the light',w-52,h-104,560);
   c.font='500 27px Figtree,sans-serif';c.fillText('@'+CONFIG.instagram,w-52,h-66);
   if(CONFIG.url&&!CONFIG.url.includes('claude.ai'))c.fillText(CONFIG.url.replace(/^https?:\/\/|\/$/g,''),w-52,h-30);
 }
@@ -940,11 +945,11 @@ const NAME='my-2027-card.jpg';
 let file=null,redo=0;
 /* The picture is made ahead of the tap, because phones only open the share sheet straight from a tap. */
 let made='';
-function ready(){const now=[val(),name,res&&res.metres,document.fonts?.status].join('|');if(now===made)return;made=now;file=null;clearTimeout(redo);redo=setTimeout(()=>$('card').toBlob(b=>{if(b)file=new File([b],NAME,{type:'image/jpeg'})},'image/jpeg',.9),150)}
+function ready(){const now=[val(),name,res&&res.metres,res&&res.held,document.fonts?.status].join('|');if(now===made)return;made=now;file=null;clearTimeout(redo);redo=setTimeout(()=>$('card').toBlob(b=>{if(b)file=new File([b],NAME,{type:'image/jpeg'})},'image/jpeg',.9),150)}
 const GAME='Hi Jo, this is from the Hold the light game.';
 const chat=text=>`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
 function sync(){
-  card();ready();
+  card();ready();$('card').setAttribute('aria-label',`Card: In 2027, my attention goes to ${val()}.`+(res?` ${name||'This boat'} stayed in the light for ${res.held}% of the crossing, ${num(res.metres)} metres.`:''));
   const u=encodeURIComponent(CONFIG.url);
   $('li').href='https://www.linkedin.com/sharing/share-offsite/?url='+u;
   $('wa').href='https://wa.me/?text='+encodeURIComponent(by('@'+CONFIG.instagram)+sent());

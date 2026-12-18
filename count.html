@@ -19,6 +19,7 @@ if(parent!==window){
       gtag('set',own);gtag('js',new Date());gtag('config',ID,own);
       const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.append(s)}
     else if(on&&name==='virtual_page'){const v={page_location:p.page,page_title:p.title};gtag('set',v);if(p.view){gtag('event','page_view',{...v,page_referrer:last});last=p.page}}
+    else if(on&&name==='player')gtag('set','user_properties',{player_code:p.code});
     else if(on&&name!=='start')gtag('event',name,p)});
   parent.postMessage(['htl','ready'],location.origin);
 }

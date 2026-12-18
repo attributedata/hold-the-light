@@ -36,7 +36,7 @@ html = (html.replace('/*FONTS*/', css)
         .replace('/*<!--TRACK-->*/', (root / 'src/track.js').read_text())
         .replace('/*<!--MUSIC-->*/', (root / 'src/music.js').read_text()))
 COUNTED = ('We use Google Analytics to count visits, which parts of the page people read and for how long, and the main actions, such as finishing, sharing or following, with a cookie that lasts 60 days. '
-           'Google never gets a boat’s name, contact details or anything typed here. When a boat joins the board, Google gets a code, and we can match that code to the boat’s name. We may publish the overall numbers, never anything about one person. ')
+           'Google never gets a boat’s name, contact details or anything typed here. When a boat joins the board, its visits carry a code, and we can match that code to the boat’s name. We may publish the overall numbers, never anything about one person. ')
 def counting(page, ga):
     note = COUNTED + '<button id="noCount">Turn this off for me</button>' if ga else COUNTED
     return page.replace('<!--COUNTNOTE-->', note.strip()).replace("const GA='';", f"const GA='{ga}';")

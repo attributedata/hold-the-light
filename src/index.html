@@ -722,11 +722,11 @@ async function refresh(){const n=++asked;try{const d=await source.read();if(n===
 $('entry').addEventListener('submit',async e=>{e.preventDefault();
   const n=$('who').value.trim().replace(/\s+/g,' ');if(!n){say('A name first.');$('who').focus();return}
   if(!res||$('log1').disabled)return;$('log1').disabled=true;asked++;say('Logging…');
-  try{const d=await source.add(n),me=draw(d);posted=true;const at={rank:me?me.rank:0,metres:res.metres};code().then(c=>track('board_log',{...at,player_code:c}));store.set('name',n);$('entry').hidden=true;
+  try{const d=await source.add(n),me=draw(d);posted=true;const at={rank:me?me.rank:0,metres:res.metres};code().then(c=>{counter.player(c);track('board_log',{...at,player_code:c})});store.set('name',n);$('entry').hidden=true;
     say(me?`${me.metres>res.metres?`Best crossing stands at ${num(me.metres)} m. `:''}No. ${me.rank} of ${d.total}.`:'Logged.')}
   catch(x){say(WHY[x.message]||'The board is out of reach right now. The distance is still on the card below.')}
   $('log1').disabled=false});
-$('off').addEventListener('click',async()=>{asked++;try{draw(await source.remove());name='';$('who').value='';say('Removed.');$('entry').hidden=!res;sync()}catch{say('The board is out of reach right now. Try again in a minute.')}});
+$('off').addEventListener('click',async()=>{asked++;try{draw(await source.remove());counter.player(null);name='';$('who').value='';say('Removed.');$('entry').hidden=!res;sync()}catch{say('The board is out of reach right now. Try again in a minute.')}});
 $('who').value=store.get('name')||'';
 $('who').addEventListener('input',()=>{name=$('who').value.trim();sync()});
 
@@ -776,7 +776,7 @@ for(const s of ['The people at home','One deep hour a day','Fewer, better projec
 const LOGO=new Path2D($('logoPath').getAttribute('d'));
 function card(){
   const el=$('card'),c=el.getContext('2d'),w=1080,h=1350,D='"Dela Gothic One",Figtree,sans-serif';
-  scene(c,w,h,{t:2,day:1,hy:.54,by:.79,boat:1.05,b:0,lit:1,calm:0,look:[0,-.1],L:()=>0,name});
+  scene(c,w,h,{t:2,day:1,hy:res?.49:.54,by:res?.7:.79,boat:1.05,b:0,lit:1,calm:0,look:[0,-.1],L:()=>0,name});
   c.fillStyle='#08252d';c.textAlign='center';c.textBaseline='alphabetic';
   c.font='600 40px Figtree,sans-serif';c.fillText('In 2027, my attention goes to',w/2,118);
   let size=104,lines;
@@ -784,10 +784,13 @@ function card(){
     for(const wd of val().split(' ')){const n=cur?cur+' '+wd:wd;if(c.measureText(n).width>930&&cur){lines.push(cur);cur=wd}else cur=n}lines.push(cur);
     if((lines.length*size<=340&&lines.every(l=>c.measureText(l).width<=930))||size<=44)break}
   lines.forEach((l,i)=>c.fillText(l,w/2,150+size+i*size*1.12,960));
+  if(res){c.fillStyle='#ffc845';c.fillRect(0,h-342,w,174);c.fillStyle='#08252d';
+    c.font='600 38px Figtree,sans-serif';c.fillText(`${name||'This boat'} stayed in the light for`,w/2,h-282,960);
+    c.font=`400 74px ${D}`;c.fillText(`${res.held}% of the crossing`,w/2,h-200,960)}
   c.fillStyle='#fff';c.fillRect(0,h-168,w,168);
   c.save();c.translate(52,h-120);c.scale(1.22,1.22);c.fillStyle='#242056';c.fill(LOGO,'evenodd');c.restore();
   c.textAlign='right';c.fillStyle='#08252d';c.font='700 31px Figtree,sans-serif';
-  c.fillText(res?(name?name+', ':'')+num(res.metres)+' m at first light':'Hold the light',w-52,h-104,560);
+  c.fillText(res?num(res.metres)+' metres':'Hold the light',w-52,h-104,560);
   c.font='500 27px Figtree,sans-serif';c.fillText('@'+CONFIG.instagram,w-52,h-66);
   if(CONFIG.url&&!CONFIG.url.includes('claude.ai'))c.fillText(CONFIG.url.replace(/^https?:\/\/|\/$/g,''),w-52,h-30);
 }
@@ -801,11 +804,11 @@ const NAME='my-2027-card.jpg';
 let file=null,redo=0;
 /* The picture is made ahead of the tap, because phones only open the share sheet straight from a tap. */
 let made='';
-function ready(){const now=[val(),name,res&&res.metres,document.fonts?.status].join('|');if(now===made)return;made=now;file=null;clearTimeout(redo);redo=setTimeout(()=>$('card').toBlob(b=>{if(b)file=new File([b],NAME,{type:'image/jpeg'})},'image/jpeg',.9),150)}
+function ready(){const now=[val(),name,res&&res.metres,res&&res.held,document.fonts?.status].join('|');if(now===made)return;made=now;file=null;clearTimeout(redo);redo=setTimeout(()=>$('card').toBlob(b=>{if(b)file=new File([b],NAME,{type:'image/jpeg'})},'image/jpeg',.9),150)}
 const GAME='Hi Jo, this is from the Hold the light game.';
 const chat=text=>`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
 function sync(){
-  card();ready();
+  card();ready();$('card').setAttribute('aria-label',`Card: In 2027, my attention goes to ${val()}.`+(res?` ${name||'This boat'} stayed in the light for ${res.held}% of the crossing, ${num(res.metres)} metres.`:''));
   const u=encodeURIComponent(CONFIG.url);
   $('li').href='https://www.linkedin.com/sharing/share-offsite/?url='+u;
   $('wa').href='https://wa.me/?text='+encodeURIComponent(by('@'+CONFIG.instagram)+sent());
