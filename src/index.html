@@ -292,7 +292,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
         <a class="btn" id="tg" target="_blank" rel="noopener">Telegram</a>
       </div>
       <p id="status" role="status"></p>
-      <p class="small">We’re @attributedata on LinkedIn and Instagram.</p>
+      <p class="small">We’re @attributedata on LinkedIn and Instagram. <a class="follow" target="_blank" rel="noopener">Follow us on LinkedIn</a> for our latest insights.</p>
     </div>
     <canvas id="card" width="1080" height="1350" role="img" aria-label="Card for 2027"></canvas>
   </div>
@@ -321,6 +321,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 <style>
 #thanks{background:var(--red);color:#fff}
 #thanks p{margin-top:16px;font-size:20px}
+#follow{margin-top:30px;padding-top:12px;border-top:2px solid rgba(255,255,255,.45)}
+#follow .btn{background:#fff;color:var(--ink);margin-top:16px}
 #making{background:#fff;padding-bottom:10px}
 #making h2{font-size:24px}
 #making dl{display:grid;gap:20px 36px;margin:20px 0 0;grid-template-columns:minmax(0,1fr);font-size:15px;line-height:1.5}
@@ -333,6 +335,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
   <p>To our clients, friends and industry partners: thank you for your support, your hard questions and your patience this year.</p>
   <p>Our wish for 2027: hold the light, and look up <span id="wish">now and then</span>.</p>
   <p>The team at Attribute Data</p>
+  <div id="follow"><p>We’ll keep sharing what we learn about data, AI and the customers behind the numbers. Follow us on LinkedIn for the latest insights.</p>
+  <a class="btn follow" target="_blank" rel="noopener">Follow Attribute Data</a></div>
 </section>
 <section class="band" id="making">
   <h2>How the game was made</h2>
@@ -790,7 +794,7 @@ function sync(){
 const me=`${GAME}${res?` ${name?`My boat ${name}`:'My boat'} made ${num(res.metres)} metres.`:''}${inp.value.trim()?` In 2027, my attention goes to: ${val()}.`:''} I'd like to talk about our customers.`;
   $('bizWa').href=chat(me);$('bizMail').href=`mailto:${CONFIG.email}?subject=${encodeURIComponent('From the Hold the light game')}&body=${encodeURIComponent(me)}`;
 }
-$('liPage').href=CONFIG.linkedinPage;$('igPage').href=`https://www.instagram.com/${CONFIG.instagram}/`;
+$('liPage').href=CONFIG.linkedinPage;for(const a of document.querySelectorAll('.follow'))a.href=CONFIG.linkedinPage;$('igPage').href=`https://www.instagram.com/${CONFIG.instagram}/`;
 inp.addEventListener('input',sync);
 let saver=null;Promise.resolve(window.claude?.use?.('downloads')).then(d=>{saver=d||null}).catch(()=>{});
 const tell=m=>{$('status').textContent=m};
