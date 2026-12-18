@@ -1,7 +1,6 @@
 // Emails the Hold the light tables as CSV files once a day.
 // Called by the database with an export id that can't be guessed and works once, so calling this from outside does nothing.
 // Needs the MAILGUN_API_KEY secret. MAILGUN_DOMAIN is optional.
-const TO = "joannateo@attributedata.com";
 const FROM = "Attribute Data <contactus@attributedata.com>";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
@@ -37,6 +36,11 @@ Deno.serve(async (req) => {
   if (!/^[0-9a-f-]{36}$/.test(id ?? "")) return new Response("", { status: 400 });
   if (!env("MAILGUN_API_KEY")) return new Response("email is not set up yet", { status: 503 });
 
+  // Who gets it: private.recipients in the database.
+  const who = await rpc("team_for", { p_kind: "tables" });
+  const to: string[] = who.ok ? await who.json() : [];
+  if (!to.length) return new Response("no one to send to", { status: 503 });
+
   const claimed = await rpc("claim_export", { p_id: id });
   const data = claimed.ok ? await claimed.json() : null;
   if (!data) return new Response("nothing to send", { status: 404 });
@@ -56,7 +60,7 @@ The full tables are attached as CSV files. They hold people's contact details, s
   try {
     for (const domain of domains) {
       const body = new FormData();
-      for (const [k, v] of Object.entries({ from: FROM, to: TO, subject: `Hold the light tables, ${day}`, text, "o:tracking": "no" })) body.set(k, v);
+      for (const [k, v] of Object.entries({ from: FROM, to: to.join(", "), subject: `Hold the light tables, ${day}`, text, "o:tracking": "no" })) body.set(k, v);
       for (const k of Object.keys(HEADS)) body.append("attachment", new Blob([csv(HEADS[k], data[k])], { type: "text/csv" }), `hold-the-light-${k}-${data.day}.csv`);
       res = await fetch(`https://api.mailgun.net/v3/${domain}/messages`, {
         method: "POST",

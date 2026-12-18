@@ -20,7 +20,12 @@ const rpc = (fn: string, body: unknown) =>
 
 const FROM = "Attribute Data <contactus@attributedata.com>";
 const REPLY = "contactus@attributedata.com";
-const TEAM = ["contactus@attributedata.com", "ziangchung@attributedata.com"];
+// Who hears about new entries: private.recipients in the database.
+const team = async () => {
+  const r = await rpc("team_for", { p_kind: "enquiry" });
+  const to = r.ok ? await r.json() : [];
+  return to.length ? to as string[] : [REPLY];
+};
 type Mail = { subject: string; text: string; html: string };
 
 async function mailgun(to: string[], m: Mail, reply: string) {
@@ -64,7 +69,7 @@ async function job(kind: "receipt" | "alert", id: string) {
   if (!entry) return "nothing to send";
   const sent = kind === "receipt"
     ? await send([entry.email], message(entry), REPLY, id)
-    : await send(TEAM, alert(entry), entry.email ?? REPLY, `team-${id}`);
+    : await send(await team(), alert(entry), entry.email ?? REPLY, `team-${id}`);
   if (sent.ok) return "sent";
   await rpc(`release_${kind}`, { p_id: id, p_error: `${sent.status} ${await sent.text()}` });
   console.error(`${kind} not sent`, sent.status);
@@ -79,7 +84,7 @@ Deno.serve(async (req) => {
   // Checked before claiming, so entries wait in the queue until the key is there.
   if (!env("MAILGUN_API_KEY") && !env("RESEND_API_KEY")) return new Response("email is not set up yet", { status: 503 });
 
-  const [person, team] = await Promise.all([job("receipt", id), job("alert", id)]);
-  const status = [person, team].includes("not sent") ? 502 : [person, team].includes("sent") ? 200 : 404;
-  return new Response(`person: ${person}, team: ${team}`, { status });
+  const [person, staff] = await Promise.all([job("receipt", id), job("alert", id)]);
+  const status = [person, staff].includes("not sent") ? 502 : [person, staff].includes("sent") ? 200 : 404;
+  return new Response(`person: ${person}, team: ${staff}`, { status });
 });

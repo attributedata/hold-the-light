@@ -28,11 +28,11 @@ Put the measurement ID in `GA` at the top of `build.py` and rebuild. Empty means
 The "What did you think?" form saves to `private.feedback` (`db/006_feedback.sql`). Nothing public can read it. A name is only kept when the player ticks that the comment may be quoted.
 
 ## Daily tables
-`supabase/functions/daily-tables` emails the contacts, feedback and tally as CSV files at 23:55 Singapore time (`db/009_daily_tables.sql`). The address is `TO` in `index.ts`.
+`supabase/functions/daily-tables` emails the contacts, feedback and tally as CSV files at 23:55 Singapore time (`db/009_daily_tables.sql`). It goes to the `tables` addresses in `private.recipients`.
 - Stop it: `select cron.unschedule('daily-tables');`
 - Send one now: `select private.start_export();`
 
 ## Confirmation emails
-Every entry also sends the team a "New enquiry from the game" email, to the addresses in `TEAM` in `index.ts`. Replying goes to the person.
+Every entry also sends the team a "New enquiry from the game" email, to the `enquiry` addresses in `private.recipients`. Replying goes to the person.
 
 When someone leaves an email in the form, `supabase/functions/contact-receipt` sends them a copy from contactus@attributedata.com through Mailgun or Resend. It needs one secret in Supabase: `MAILGUN_API_KEY` (the DNS is already set up for Mailgun; `MAILGUN_DOMAIN` is optional) or `RESEND_API_KEY`. Until that is set, entries wait and are sent once it is, for up to 7 days.
