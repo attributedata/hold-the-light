@@ -116,7 +116,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
       <form id="entry">
         <label for="who">Name on the bow</label>
         <div class="put"><input id="who" maxlength="22" autocomplete="off" placeholder="Kopi Express"><button id="log1">Log it</button></div>
-        <p class="small">The board is public. Boat names are as welcome as real ones. Cleared on 31 January 2027.</p>
+        <p class="small">The board is public. Boat names are as welcome as real ones.</p>
       </form>
       <p id="bmsg" role="status"></p>
       <div class="row"><button id="again">Cross again</button><button id="off" hidden>Remove from the board</button></div>
@@ -693,7 +693,7 @@ const preview={db:()=>window.claude.use('db').then(d=>{if(!d)throw Error('offlin
 const source=window.claude?.use?preview:live;
 function draw(d){
   data=d;const ol=$('rows');ol.replaceChildren();
-  if(!d.rows.length){const li=document.createElement('li');li.className='none';li.textContent=d.open===false?'The board closed on 31 January 2027.':'No crossings logged yet. First place is open.';ol.append(li)}
+  if(!d.rows.length){const li=document.createElement('li');li.className='none';li.textContent=d.open===false?'The board is closed.':'No crossings logged yet. First place is open.';ol.append(li)}
   d.rows.forEach((r,i)=>{const li=document.createElement('li');li.style.setProperty('--w',clamp(r.metres/BEST*100,0,100)+'%');
     li.className=(r.me?'me ':'')+(i&&r.rank>d.rows[i-1].rank+1?'gap':'');
     for(const [c,v] of[['n',r.rank],['who',r.name],['m',num(r.metres)+' m']]){const e=document.createElement('span');e.className=c;e.textContent=v;li.append(e)}ol.append(li)});
@@ -702,7 +702,7 @@ function draw(d){
   if(d.open===false)$('entry').hidden=true;
   sync();return me;
 }
-const WHY={name:'That name won’t fit on the bow. Try another, up to 22 characters, without links or numbers to call.',busy:'The harbour is full for a moment. Try again in a minute.',crossing:'That crossing couldn’t be checked, so it isn’t on the board.',closed:'The board closed on 31 January 2027.'};
+const WHY={name:'That name won’t fit on the bow. Try another, up to 22 characters, without links or numbers to call.',busy:'The harbour is full for a moment. Try again in a minute.',crossing:'That crossing couldn’t be checked, so it isn’t on the board.',closed:'The board is closed.'};
 /* asked: a slow read must not overwrite a newer answer. */
 let asked=0;
 async function refresh(){const n=++asked;try{const d=await source.read();if(n===asked)draw(d)}catch{if(!data&&n===asked){const li=document.createElement('li');li.className='none';li.textContent='The board is out of reach right now.';$('rows').replaceChildren(li)}}}
