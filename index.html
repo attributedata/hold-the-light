@@ -129,60 +129,63 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 #log{background:#fff}
 #log svg{display:block;width:100%;height:210px;margin:26px 0 8px;overflow:visible}
 #log text{font:600 13px Figtree,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
-#entries{display:grid;gap:34px;margin-top:30px;grid-template-columns:minmax(0,1fr)}
-#entries article{border-top:4px solid var(--deep);padding-top:12px}
-#entries time{font-weight:700;font-variant-numeric:tabular-nums}
-#entries h3{font-size:21px;line-height:1.2;margin:4px 0 14px}
-#entries .stat{display:grid;gap:8px;margin:0 0 14px}
-#entries .stat div{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;font-weight:600;line-height:1.3}
-#entries .stat u{grid-column:1/3;display:block;height:12px;border-radius:3px;background:#e4ecec;margin-top:3px;overflow:hidden}
-#entries .stat u::before{content:"";display:block;height:100%;width:var(--w);background:var(--c,var(--coral))}
-#entries .big{font:400 34px/1 "Dela Gothic One",sans-serif;margin:0 0 14px}
-#log .small{margin-top:30px}
-@media(min-width:860px){#entries{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}}
+#why{display:grid;gap:26px;margin-top:30px;grid-template-columns:minmax(0,1fr)}
+#why article{display:flex;flex-direction:column;border:3px solid var(--deep);border-radius:20px;overflow:hidden}
+#why .top{padding:18px 18px 16px;flex:1}
+#why h3{font-size:22px;line-height:1.15}
+#why .m{font-weight:700;font-size:18px;margin:6px 0 12px;color:#a81c22}
+#why .m.up{color:#0b6a62}
+#why .try{background:var(--coral);padding:14px 18px 18px}
+#why .try b{display:block;font:400 17px/1.2 "Dela Gothic One",sans-serif;margin-bottom:6px}
+#why .src{display:inline-block;font-size:15px}
+#log .small{margin-top:24px}
+@media(min-width:860px){#why{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}}
 </style>
 <section class="band" id="log">
-  <h2>Ship’s log</h2>
-  <p>Three attention experiments were hidden in the crossing. A fourth is further down.</p>
+  <h2>Where the metres went</h2>
+  <p id="sum"></p>
   <svg id="chart" role="img" aria-label="The boat’s distance from the light over the crossing"></svg>
-  <div id="entries">
-    <article><time>0:07 to 0:41</time><h3>Five worthless messages</h3><div class="stat" id="sPing"></div>
-      <p>An unopened message still costs attention. In a 2015 experiment, a phone alert hurt performance on a demanding task even when nobody touched the phone. The harm was close to that of taking the call or texting. <a href="https://doi.org/10.1037/xhp0000100" target="_blank" rel="noopener">Stothart and others, 2015</a></p></article>
-    <article><time>0:22 to 0:32</time><h3>Ten quiet seconds</h3><div class="stat" id="sQuiet"></div>
-      <p>No messages here, on purpose. In the 1940s the RAF asked Norman Mackworth why radar operators missed more as a watch wore on. He had people stare at a clock hand for two hours, waiting for it to skip. The longer they watched, the more skips they missed. <a href="https://www.nap.edu/read/2045/chapter/8" target="_blank" rel="noopener">Mackworth, 1948</a></p></article>
-    <article><time id="tHome">Somewhere in between</time><h3>One message from home</h3><p class="big" id="sHome"></p>
-      <p>In 1959 Neville Moray played people a different voice in each ear and had them ignore one. About a third still caught their own name in it. A few signals get through because of who they’re for. <span id="fleet"></span><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8908911/" target="_blank" rel="noopener">Röer and Cowan, 2021</a></p></article>
+  <div id="why">
+    <article><div class="top"><h3>Messages</h3><p class="m" id="mMsg"></p>
+      <p>A buzz breaks your concentration even if you never pick up the phone. In one experiment, people did worse on a task just from getting the alert. <a class="src" href="https://doi.org/10.1037/xhp0000100" target="_blank" rel="noopener">Stothart, 2015</a></p></div>
+      <div class="try"><b>Try this</b>Check messages at three set times a day. In a field test, people who got theirs that way felt more attentive and more in control. <a class="src" href="https://doi.org/10.1016/j.chb.2019.07.016" target="_blank" rel="noopener">Fitz, 2019</a></div></article>
+    <article><div class="top"><h3>The quiet stretch</h3><p class="m" id="mQuiet"></p>
+      <p>Minds wander when nothing is going on. Wartime research on radar operators found that the longer people watched a quiet display, the more signals they missed. <a class="src" href="https://www.nap.edu/read/2045/chapter/8" target="_blank" rel="noopener">Mackworth, 1948</a></p></div>
+      <div class="try"><b>Try this</b>Break up long, dull work before you feel you need to. In a lab study, people who briefly switched away now and then kept their level. The others slipped. <a class="src" href="https://news.illinois.edu/brief-diversions-vastly-improve-focus-researchers-find/" target="_blank" rel="noopener">Ariga, 2011</a></div></article>
+    <article><div class="top"><h3>The one from home</h3><p class="m up" id="mHome"></p>
+      <p>Opening this one speeds the boat up. Some messages are worth the interruption, but they arrive with the same buzz as the junk, so they’re easy to miss.</p></div>
+      <div class="try"><b>Try this</b>Give the people who matter their own ringtone, then mute the rest. We’re good at catching what’s meant for us: about a third of people hear their own name in a voice they’re ignoring. <a class="src" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8908911/" target="_blank" rel="noopener">Röer, 2021</a></div></article>
   </div>
-  <p class="small">A 45-second game can’t measure anyone’s attention. The studies did, under better conditions.</p>
-</section>
-
-<style>
-#habit{background:var(--coral);color:var(--ink)}
-#habit .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
-#habit .do{font-size:clamp(20px,3.6vw,25px);line-height:1.4;font-weight:600}
-#habit .why{margin-top:14px}
-@media(min-width:800px){#habit .cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px}}
-</style>
-<section class="band" id="habit">
-  <div class="cols">
-    <div><h2 id="hName"></h2><p id="hCause"></p></div>
-    <div><p class="do" id="hDo"></p><p class="why" id="hWhy"></p></div>
-  </div>
+  <p class="small">This is a game, so it can’t measure your attention. The studies are linked if you’d like to read them.</p>
 </section>
 
 <style>
 #work{background:var(--deep);color:#fff}
-#work ol{list-style:none;margin:30px 0 26px;padding:0;display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
+#work .cols{display:grid;gap:30px;align-items:center;grid-template-columns:minmax(0,1fr)}
+#work .say p{margin-top:14px}
+#dash{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:14px;border-radius:20px;background:#0f4c5b}
+#dash div{background:#1b5c6b;color:#a9c9cc;border-radius:9px;padding:8px;font-size:13px;line-height:1.25;min-height:58px;overflow:hidden}
+#dash b{display:block;font-size:15px}
+#dash .key{grid-column:2/4;grid-row:2/4;background:var(--sun);color:var(--ink);padding:14px;font-size:15px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+#dash .key b{font:400 clamp(21px,6vw,29px)/1.1 "Dela Gothic One",sans-serif;margin:4px 0}
+#work figure{margin:0}#work figcaption{font-size:14px;color:#c3dfdf;margin-top:8px}
+#work ol{list-style:none;margin:34px 0 26px;padding:0;display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
 #work li{border-top:4px solid var(--sun);padding-top:14px}
 #work h3{font-size:20px;line-height:1.25;margin-bottom:8px}
 #copyChecks{background:#fff;color:var(--ink)}
-@media(min-width:800px){#work ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}}
+@media(min-width:800px){#work ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}#work .cols{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:56px}}
 </style>
 <section class="band" id="work">
-  <h2>Dashboards drift too</h2>
-  <p>A report, a data feed or an AI model fits the world on the day it goes live. Then prices, customers and forms change. When researchers tested machine-learning models on data from four industries, 91% got worse with time. <a href="https://doi.org/10.1038/s41598-022-15245-z" target="_blank" rel="noopener">Vela and others, 2022</a></p>
+  <div class="cols">
+    <div class="say">
+      <h2>Does anyone look at your dashboard?</h2>
+      <p>Forty numbers on one screen do what forty messages do to a phone. People stop looking, and the number that needed them gets missed.</p>
+      <p>A review of accounting research found that past a certain point, more information makes decisions slower and less accurate. <a href="https://doi.org/10.1007/s11301-023-00343-7" target="_blank" rel="noopener">Hartmann and Weißenberger, 2023</a></p>
+    </div>
+    <figure><div id="dash" aria-hidden="true"></div><figcaption>Made-up numbers. One of them needs a decision this week.</figcaption></figure>
+  </div>
   <ol id="checks"></ol>
-  <button id="copyChecks">Copy the three checks</button>
+  <button id="copyChecks">Copy these for my team</button>
 </section>
 
 <style>
@@ -299,7 +302,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
         <a class="btn" id="tg" target="_blank" rel="noopener">Telegram</a>
       </div>
       <p id="status" role="status"></p>
-      <p class="small">On LinkedIn we’re @attributedata. On Instagram, @attributedatasg.</p>
+      <p class="small">We’re @attributedata on LinkedIn and Instagram.</p>
     </div>
     <canvas id="card" width="1080" height="1350" role="img" aria-label="Card for 2027"></canvas>
   </div>
@@ -372,7 +375,7 @@ const CONFIG={
   email:'joannateo@attributedata.com',
   url:'https://attributedata.github.io/hold-the-light/',        // public address of the game, filled in by build.py
   linkedin:'attributedata', linkedinPage:'https://www.linkedin.com/company/6426797',
-  instagram:'attributedatasg',
+  instagram:'attributedata',
   /* Publishable by design: this key can only call the functions in db/, and none of them can read contact details. */
   board:'https://qjfxvgbdyhhyfgcblmfe.supabase.co', key:'sb_publishable_nBBM1N9vMxECJrPPYIgU6A_tmVt-7yj'
 };
@@ -405,37 +408,27 @@ function metres(errs,homeAt){
 /* samples: [{t, e}] with e = signed distance in half-widths (|e|<=1 is in the light). events: [{t, home, opened}] */
 function analyse(samples,events){
   const s=samples.filter(p=>p.t>=SCORE_FROM), share=a=>a.length?a.filter(p=>Math.abs(p.e)>1).length/a.length:0;
-  const held=s.length?Math.round(100*(1-share(s))):0, near=t=>events.some(v=>!v.home&&t>=v.t&&t<v.t+PING);
-  const pingOut=share(s.filter(p=>near(p.t))), restOut=share(s.filter(p=>!near(p.t))), quietOut=share(s.filter(p=>p.t>=QUIET[0]&&p.t<QUIET[1]));
+  const held=s.length?Math.round(100*(1-share(s))):0;
   const opened=events.filter(v=>!v.home&&v.opened).length, h=events.find(v=>v.home);
-  const type=held>=90?'steady':quietOut>pingOut?'quiet':opened?'pulled':'slow';
-  return {held,pingOut,restOut,quietOut,opened,home:!!(h&&h.opened),homeT:h?h.t:null,type};
+  return {held,opened,home:!!(h&&h.opened),homeT:h?h.t:null};
+}
+/* Metres lost outside the light, by what was going on. Each quarter second outside costs (30 - 8) / 4 = 5.5 m.
+   A message counts for 4.5 s: the time it shows, and the drift after it. Home's extra speed is counted as a gain. */
+function losses(errs,events,homeAt){
+  const at={msg:0,quiet:0,rest:0}; let gain=0;
+  errs.forEach((e,i)=>{const t=SCORE_FROM+i*.25,out=Math.abs(e)>100;
+    if(out)at[events.some(v=>!v.home&&t>=v.t&&t<v.t+4.5)?'msg':t>=QUIET[0]&&t<QUIET[1]?'quiet':'rest']+=5.5;
+    else if(homeAt!==null&&i>=homeAt&&i<homeAt+24)gain+=2});
+  return {msg:Math.round(at.msg),quiet:Math.round(at.quiet),total:Math.round(at.msg+at.quiet+at.rest),gain};
 }
 /*LOGIC-END*/
 
-const HABITS={
-  pulled:{name:'Three mail runs a day',cause:'This boat drifted more around messages than in the quiet.',
-    do:'Read messages at three fixed times and leave calls on. iPhones call this Scheduled Summary. On other phones, mute the noisy apps.',
-    why:'In a field experiment with 237 people, those who got their notifications in three daily batches felt more attentive and more in control of their phones than those who got them as usual.',
-    src:'Fitz and others, 2019',href:'https://doi.org/10.1016/j.chb.2019.07.016'},
-  slow:{name:'One line before switching',cause:'No junk was opened, and the messages still moved the boat.',
-    do:'Before leaving a task, write one line: where it stopped, and what comes next.',
-    why:'The first task tends to follow people into the second. Researchers call it attention residue. In their tests, a short note about picking the work up again reduced it.',
-    src:'Leroy and Glomb, 2018',href:'https://doi.org/10.1287/orsc.2017.1184'},
-  quiet:{name:'A break before it’s needed',cause:'This boat drifted more in the quiet than around the messages.',
-    do:'Split long, dull work with a minute of something else. Put the break in the calendar, because nobody notices the moment they need one.',
-    why:'In a lab study of a long, repetitive task, performance slid for most groups. The group that briefly switched away now and then held its level.',
-    src:'Ariga and Lleras, 2011',href:'https://news.illinois.edu/brief-diversions-vastly-improve-focus-researchers-find/'},
-  steady:{name:'One guarded hour a week',cause:'This boat barely left the light.',
-    do:'Book one hour a week for the work that needs all of it, before January fills the calendar.',
-    why:'It’s rarer than it sounds. An app that checked in on 2,250 adults at random moments found their minds were somewhere else 46.9% of the time.',
-    src:'Killingsworth and Gilbert, 2010',href:'https://news.harvard.edu/gazette/story/2010/11/wandering-mind-not-a-happy-mind/'}
-};
 const CHECKS=[
-  ['A number reported every week','Ask two people how it’s counted. Two answers means it has drifted.'],
-  ['An AI tool the team relies on','Check ten recent outputs by hand and write down how many pass. Repeat in April and compare.'],
-  ['A report nobody mentions','Stop sending it for two weeks. If nobody asks, retire it.']
+  ['Put one number first','Pick the one that would change what you do this week.'],
+  ['Take the rest down a level','If nobody has asked about a number in a month, move it off the front page.'],
+  ['Check the one you kept','Ask two people how it’s counted. If their answers differ, fix that first.']
 ];
+const TILES=[['Sessions','12,480'],['Bounce rate','41%'],['Page views','38,201'],['Avg. time','1m 52s'],['Likes','904'],['Returning customers','Down 8%'],['Clicks','2,117'],['Open rate','23%'],['Followers','6,350'],['Downloads','312'],['Reach','18,900'],['Shares','77'],['Logins','1,406']];
 
 /* ---------- The light's path ---------- */
 let ph=[1.2,4.1];
@@ -642,21 +635,20 @@ function begin(){
   mode='play';stage.className='play';$('intro').hidden=true;$('after').hidden=true;$('endhead').hidden=true;
   document.body.style.overflow='hidden';scrollTo(0,0);document.activeElement&&document.activeElement.blur();fit();
 }
-function finish(){res={...analyse(samples,events),metres:metres(errs,homeAt)};end()}
-const pct=x=>Math.round(x*100), bar=(l,v)=>`<div><span>${l}</span><span>${pct(v)}%</span><u style="--w:${pct(v)}%"></u></div>`;
+function finish(){res={...analyse(samples,events),metres:metres(errs,homeAt),lost:losses(errs,events,homeAt)};end()}
 function end(){
   hide();mode='end';t=0;b=push=0;lit=1;calm=0;stage.className='end';
   $('intro').hidden=true;document.body.style.overflow='';$('endhead').hidden=false;$('after').hidden=false;
-  const h=HABITS[res?res.type:'pulled'];
+  const l=res&&res.lost, m=(id,v)=>{$(id).textContent=v;$(id).hidden=!v};
   $('headline').textContent=res?`${num(res.metres)} metres`:'The logbook';
   $('subline').textContent=res?`${res.held}% of the crossing in the light`:'';
   $('entry').hidden=!res;$('chart').style.display=res?'':'none';$('again').textContent=res?'Cross again':'Cast off';
-  $('sPing').innerHTML=res?bar('Off the light, messages showing',res.pingOut)+bar('Off the light, rest of the crossing',res.restOut):'';
-  $('sQuiet').innerHTML=res?bar('Off the light, quiet stretch',res.quietOut):'';
-  $('sHome').textContent=res?(res.home?'Opened':'Left unread'):'';
-  $('tHome').textContent=res&&res.homeT!==null?clock(res.homeT):'After 0:17';
-  $('hName').textContent=h.name;$('hCause').textContent=res?h.cause:'';$('hDo').textContent=h.do;$('hWhy').textContent=h.why+' ';
-  const l=document.createElement('a');l.href=h.href;l.target='_blank';l.rel='noopener';l.textContent=h.src;$('hWhy').append(l);
+  $('sum').textContent=!res?'Three things pull people off course in the crossing. The same three do it at work.':
+    l.total?`This boat lost ${num(l.total)} metres by leaving the light${l.msg+l.quiet&&l.msg+l.quiet<l.total?`, ${num(l.msg+l.quiet)} of them to messages and the quiet stretch`:''}. Here’s what was going on at the time, and how to stop the same things costing you at work.`:
+    'None lost. This boat never left the light. Here’s what usually pulls people off course, at sea and at work.';
+  m('mMsg',res?l.msg?`${l.msg} metres lost`:'Nothing lost':'');m('mQuiet',res?l.quiet?`${l.quiet} metres lost`:'Nothing lost':'');
+  m('mHome',res?res.home?`${l.gain} metres gained`:'Left unread, up to 48 metres missed':'');
+  for(const i of['mMsg','mQuiet'])$(i).classList.toggle('up',$(i).textContent==='Nothing lost');$('mHome').classList.toggle('up',!!(res&&res.home));
   rafting=false;$('wish').textContent='now and then';$('quiz').hidden=false;$('answer').hidden=true;$('ask').textContent='A family of three swam across the bow during the quiet stretch.'+(res?' What were they?':'');if(!res)reveal();
   posted=false;say('');fit();chart();sync();refresh();scrollTo(0,0);$('headline').focus({preventScroll:true});
 }
@@ -709,7 +701,6 @@ function draw(d){
   const me=d.rows.find(r=>r.me);$('off').hidden=!me;
   if(me){name=me.name;if(!$('who').value)$('who').value=me.name}
   if(d.open===false)$('entry').hidden=true;
-  $('fleet').textContent=d.total>=10&&d.home!==null?`On the board, ${d.home}% opened it. `:'';
   sync();return me;
 }
 const WHY={name:'That name won’t fit on the bow. Try another, up to 22 characters, without links or numbers to call.',busy:'The harbour is full for a moment. Try again in a minute.',crossing:'That crossing couldn’t be checked, so it isn’t on the board.',closed:'The board closed on 31 January 2027.'};
@@ -760,11 +751,12 @@ $('reach').addEventListener('submit',async e=>{e.preventDefault();
   $('cGo').disabled=false});
 
 /* ---------- Work checks ---------- */
+$('dash').innerHTML=TILES.map(([a,b],i)=>`<div${i===5?' class="key"':''}>${a}<b>${b}</b>${i===5?'This one needs a decision':''}</div>`).join('');
 for(const [h,p] of CHECKS){const li=document.createElement('li'),a=document.createElement('h3'),q=document.createElement('p');a.textContent=h;q.textContent=p;li.append(a,q);$('checks').append(li)}
 async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch{
   const a=document.createElement('textarea');a.value=text;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}}
-$('copyChecks').addEventListener('click',async e=>{const b0=e.currentTarget,ok=await copy('Drift check, first week of January\n\n'+CHECKS.map(([h,p],i)=>`${i+1}. ${h}\n${p}`).join('\n\n')+'\n\nFrom Attribute Data');
-  b0.textContent=ok?'Copied':'Copying is blocked here';setTimeout(()=>{b0.textContent='Copy the three checks'},2200)});
+$('copyChecks').addEventListener('click',async e=>{const b0=e.currentTarget,ok=await copy('Does anyone look at our dashboard?\n\n'+CHECKS.map(([h,p],i)=>`${i+1}. ${h}\n${p}`).join('\n\n')+'\n\nFrom Attribute Data');
+  b0.textContent=ok?'Copied':'Copying is blocked here';setTimeout(()=>{b0.textContent='Copy these for my team'},2200)});
 
 /* ---------- Card ---------- */
 const DEF='Dinner with no phones', inp=$('oneIn'), val=()=>inp.value.trim().replace(/\s+/g,' ')||DEF;
