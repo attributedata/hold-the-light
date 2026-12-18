@@ -27,6 +27,11 @@ Put the measurement ID in `GA` at the top of `build.py` and rebuild. Empty means
 ## Feedback
 The "What did you think?" form saves to `private.feedback` (`db/006_feedback.sql`). Nothing public can read it. A name is only kept when the player ticks that the comment may be quoted.
 
+## Daily tables
+`supabase/functions/daily-tables` emails the contacts, feedback and tally as CSV files at 23:55 Singapore time (`db/009_daily_tables.sql`). The address is `TO` in `index.ts`.
+- Stop it: `select cron.unschedule('daily-tables');`
+- Send one now: `select private.start_export();`
+
 ## Confirmation emails
 Every entry also sends the team a "New enquiry from the game" email, to the addresses in `TEAM` in `index.ts`. Replying goes to the person.
 
