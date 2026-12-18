@@ -20,21 +20,22 @@ const rpc = (fn: string, body: unknown) =>
 
 const FROM = "Attribute Data <contactus@attributedata.com>";
 const REPLY = "contactus@attributedata.com";
-// Who hears about new entries: private.recipients in the database.
-const team = async () => {
+// New entries go to contactus@, with everyone else in private.recipients on cc.
+const copied = async () => {
   const r = await rpc("team_for", { p_kind: "enquiry" });
-  const to = r.ok ? await r.json() : [];
-  return to.length ? to as string[] : [REPLY];
+  const all: string[] = r.ok ? await r.json() : [];
+  return all.filter((a) => a !== REPLY);
 };
 type Mail = { subject: string; text: string; html: string };
 
-async function mailgun(to: string[], m: Mail, reply: string) {
+async function mailgun(to: string, m: Mail, reply: string, cc: string[]) {
   // The account may hold the domain under either name, so the second is tried when the first is unknown to it.
   const domains = env("MAILGUN_DOMAIN") ? [env("MAILGUN_DOMAIN")] : ["mg.attributedata.com", "attributedata.com"];
   let res = new Response("no domain", { status: 599 });
   for (const domain of domains) {
     const body = new FormData();
-    for (const [k, v] of Object.entries({ from: FROM, to: to.join(", "), "h:Reply-To": reply, subject: m.subject, text: m.text, html: m.html, "o:tracking": "no" })) body.set(k, v);
+    for (const [k, v] of Object.entries({ from: FROM, to, "h:Reply-To": reply, subject: m.subject, text: m.text, html: m.html, "o:tracking": "no" })) body.set(k, v);
+    if (cc.length) body.set("cc", cc.join(", "));
     res = await fetch(`https://api.mailgun.net/v3/${domain}/messages`, {
       method: "POST",
       headers: { Authorization: `Basic ${btoa(`api:${env("MAILGUN_API_KEY")}`)}` },
@@ -46,7 +47,7 @@ async function mailgun(to: string[], m: Mail, reply: string) {
   return res;
 }
 
-const resend = (to: string[], m: Mail, reply: string, key: string) =>
+const resend = (to: string, m: Mail, reply: string, cc: string[], key: string) =>
   fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -54,12 +55,12 @@ const resend = (to: string[], m: Mail, reply: string, key: string) =>
       "Content-Type": "application/json",
       "Idempotency-Key": `hold-the-light-${key}`,
     },
-    body: JSON.stringify({ from: FROM, reply_to: reply, to, ...m }),
+    body: JSON.stringify({ from: FROM, reply_to: reply, to: [to], cc, ...m }),
     signal: AbortSignal.timeout(10000),
   });
 
-const send = (to: string[], m: Mail, reply: string, key: string) =>
-  (env("MAILGUN_API_KEY") ? mailgun(to, m, reply) : resend(to, m, reply, key))
+const send = (to: string, m: Mail, reply: string, cc: string[], key: string) =>
+  (env("MAILGUN_API_KEY") ? mailgun(to, m, reply, cc) : resend(to, m, reply, cc, key))
     .catch((e) => new Response(String(e), { status: 599 }));
 
 // Claims one email in the database, sends it, and puts it back in the queue if that fails.
@@ -68,8 +69,8 @@ async function job(kind: "receipt" | "alert", id: string) {
   const entry = claimed.ok ? await claimed.json() : null;
   if (!entry) return "nothing to send";
   const sent = kind === "receipt"
-    ? await send([entry.email], message(entry), REPLY, id)
-    : await send(await team(), alert(entry), entry.email ?? REPLY, `team-${id}`);
+    ? await send(entry.email, message(entry), REPLY, [], id)
+    : await send(REPLY, alert(entry), entry.email ?? REPLY, await copied(), `team-${id}`);
   if (sent.ok) return "sent";
   await rpc(`release_${kind}`, { p_id: id, p_error: `${sent.status} ${await sent.text()}` });
   console.error(`${kind} not sent`, sent.status);

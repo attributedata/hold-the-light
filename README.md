@@ -33,6 +33,6 @@ The "What did you think?" form saves to `private.feedback` (`db/006_feedback.sql
 - Send one now: `select private.start_export();`
 
 ## Confirmation emails
-Every entry also sends the team a "New enquiry from the game" email, to the `enquiry` addresses in `private.recipients`. Replying goes to the person.
+Every entry also sends the team a "New enquiry from the game" email, to contactus@attributedata.com, with the other `enquiry` addresses in `private.recipients` on cc. Replying goes to the person.
 
 When someone leaves an email in the form, `supabase/functions/contact-receipt` sends them a copy from contactus@attributedata.com through Mailgun or Resend. It needs one secret in Supabase: `MAILGUN_API_KEY` (the DNS is already set up for Mailgun; `MAILGUN_DOMAIN` is optional) or `RESEND_API_KEY`. Until that is set, entries wait and are sent once it is, for up to 7 days.
