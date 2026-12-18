@@ -647,7 +647,7 @@ function begin(){
   track('game_start',{attempt:++attempt,greeted:/^#to=/.test(location.hash)?'yes':'no',music:music.on?'on':'off'});
 }
 function finish(){res={...analyse(samples,events),metres:metres(errs,homeAt),lost:losses(errs,events,homeAt)};music.finish();
-  track('game_finish',{metres:res.metres,light_share:res.held,messages_opened:res.opened+(res.home?1:0),home_opened:res.home?'yes':'no',attempt,music:music.on?'on':'off'});end()}
+  track('game_finish',{metres:res.metres,light_share:res.held,messages_opened:res.opened+(res.home?1:0),lost_to_messages:res.lost.msg,lost_in_quiet:res.lost.quiet,home_opened:res.home?'yes':'no',attempt,music:music.on?'on':'off'});end()}
 function end(){
   hide();mode='end';t=0;b=push=0;lit=1;calm=0;stage.className='end';
   $('intro').hidden=true;document.body.style.overflow='';$('endhead').hidden=false;$('after').hidden=false;
@@ -858,10 +858,8 @@ $('bizWa').addEventListener('click',()=>track('contact_click',{method:'whatsapp'
 $('bizMail').addEventListener('click',()=>track('contact_click',{method:'email'}));
 document.querySelector('#brand a').addEventListener('click',()=>track('website_click'));
 $('snd').addEventListener('click',()=>track('music_toggle',{music:music.on?'on':'off'}));
-{const names={board:'leaderboard',log:'where_metres_went',work:'dashboards',biz:'customers',one:'share_card',thanks:'thank_you'},io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);track('section_view',{section:names[e.target.id]})}}),{rootMargin:'0px 0px -45% 0px'});
-  for(const id in names)io.observe($(id))}
 if($('noCount')){const off=()=>{$('noCount').replaceWith('It’s off for you in this browser.')};if(store.get('count')==='off')off();else $('noCount').addEventListener('click',()=>{counter.stop();off()})}
-counter.start();
+counter.start();reading();
 
 /* ---------- Greeting by name: add #to=Mei+Ling to the link ---------- */
 {const m=/^#to=(.+)$/.exec(location.hash);if(m){let n='';try{n=decodeURIComponent(m[1].replace(/\+/g,' '))}catch{}

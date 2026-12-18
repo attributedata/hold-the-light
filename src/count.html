@@ -8,16 +8,17 @@
 if(parent!==window){
   const ID='<!--GA-->';
   window.dataLayer=[];window.gtag=function(){dataLayer.push(arguments)};
-  let on=false;
+  let on=false,last='';
   addEventListener('message',e=>{
     if(e.source!==parent||e.origin!==location.origin||!Array.isArray(e.data)||e.data[0]!=='htl')return;
     const [,name,p]=e.data;
-    if(name==='start'&&!on){on=true;
+    if(name==='start'&&!on){on=true;last=p.page;
       gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
       /* Settings go before 'js': the property configures itself at that point and ignores settings that come later. */
-      const own={page_location:p.page,page_referrer:p.from,page_title:'Hold the light',allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:60*86400,cookie_path:p.path};
+      const own={page_location:p.page,page_referrer:p.from,page_title:'Hold the light: Start screen',allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:60*86400,cookie_path:p.path};
       gtag('set',own);gtag('js',new Date());gtag('config',ID,own);
       const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.append(s)}
+    else if(on&&name==='virtual_page'){const v={page_location:p.page,page_title:p.title};gtag('set',v);if(p.view){gtag('event','page_view',{...v,page_referrer:last});last=p.page}}
     else if(on&&name!=='start')gtag('event',name,p)});
   parent.postMessage(['htl','ready'],location.origin);
 }
