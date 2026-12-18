@@ -2,7 +2,7 @@
 import asyncio, json, pathlib, re, sys
 from playwright.async_api import async_playwright
 root = pathlib.Path(__file__).parent
-URL = (root / 'docs/index.html').as_uri()
+URL = (root / 'index.html').as_uri()
 src_ = (root / 'src/index.html').read_text()
 API = re.search(r"board:'([^']+)'", src_)[1] + '/rest/v1/rpc/'; KEY = re.search(r"key:'([^']+)'", src_)[1]
 SHOT = root / 'shots'; SHOT.mkdir(exist_ok=True)
@@ -86,7 +86,7 @@ async def main():
             print('phone board', await board(q, ['http://x.sg', 'call 91234567', 'Kopi Express']))
             await q.fill('#oneIn', 'Reading with my kids before bed'); await q.screenshot(path=SHOT / 'phone-end.png', full_page=True)
             [print(i, __import__('urllib.parse').parse.unquote(await q.get_attribute('#' + i, 'href'))) for i in ()]
-            for i in ('wa', 'tg', 'jo', 'li', 'bizWa'): print(i, repr(__import__('urllib.parse').parse.unquote(await q.get_attribute('#' + i, 'href'))))
+            for i in ('wa', 'tg', 'li', 'bizWa', 'bizMail'): print(i, repr(__import__('urllib.parse').parse.unquote(await q.get_attribute('#' + i, 'href'))))
             await q.locator('#card').screenshot(path=SHOT / 'card.png')
             print('removed', await unlog(q)); await q.click('#again'); print('replay mode', await q.evaluate('holdTheLight.get().mode'))
         async def desk():
@@ -94,10 +94,9 @@ async def main():
             print('follows badly, opens all', await play(q, .45, lambda home: True, 'desk'))
             print('desk board', await board(q, ['<b>Teh</b> Tarik']))
             await q.screenshot(path=SHOT / 'desk-end.png', full_page=True)
-            for id in ('#share', '#ig'):
-                async with q.expect_download() as d: await q.click(id)
-                await asyncio.sleep(.2); print(id, (await d.value).suggested_filename, '|', await q.inner_text('#status'))
-            print('instagram caption:', repr(await q.evaluate('navigator.clipboard.readText()')))
+            async with q.expect_download() as d: await q.click('#share')
+            await asyncio.sleep(.2); print('save', (await d.value).suggested_filename, '|', await q.inner_text('#status'))
+            await q.click('#send'); print('desktop share menu open', await q.is_visible('#li'), await q.is_visible('#tg'))
             print('linkedin link', await q.get_attribute('#li', 'href'))
             await q.evaluate("document.getElementById('li').addEventListener('click',e=>e.preventDefault())"); await q.click('#li'); await asyncio.sleep(.2)
             print('linkedin caption:', repr(await q.evaluate('navigator.clipboard.readText()')), '|', await q.inner_text('#status'))
@@ -122,8 +121,7 @@ async def main():
             q = await newpage(390, 760, has_touch=True, is_mobile=True)
             await q.evaluate("window.S=[];navigator.canShare=()=>true;navigator.share=async d=>{S.push([d.files[0].name,d.files[0].size>20000,navigator.userActivation.isActive,d.text||''])};0")
             await q.tap('#skip'); await asyncio.sleep(.6)
-            await q.evaluate("document.getElementById('send').hidden=false")
-            for id in ('#send', '#ig'): await q.tap(id); await asyncio.sleep(.4); print('phone share', id, await q.evaluate('S.at(-1)'), '|', await q.inner_text('#status'))
+            for id in ('#send',): await q.tap(id); await asyncio.sleep(.4); print('phone share', id, await q.evaluate('S.at(-1)'), '|', await q.inner_text('#status'))
             print('stayed on page', await q.evaluate("location.protocol")); await q.screenshot(path=SHOT / 'skip-end.png', full_page=True)
             q = await newpage(844, 390); await q.click('#start'); await asyncio.sleep(3)
             print('landscape stage fits', await q.evaluate("document.getElementById('stage').clientHeight") == 390); await q.screenshot(path=SHOT / 'land.png')
@@ -143,8 +141,8 @@ async def main():
             for tel, mail in (('', ''), ('123', ''), ('', 'x@y')):
                 await q.fill('#cName', 'Test'); await q.fill('#cTel', tel); await q.evaluate("document.getElementById('cMail').type='text'"); await q.fill('#cMail', mail); await q.check('#cOk'); await q.click('#cGo'); await asyncio.sleep(1.2)
                 print('contact', repr(tel), repr(mail), '->', await q.inner_text('#cMsg'))
-            await q.route('**/rpc/leave_contact', lambda r: r.fulfill(status=200, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}, content_type='application/json', body='true'))
-            await q.fill('#cTel', '+65 8123 4567'); await q.fill('#cMail', ''); await q.click('#cGo'); await asyncio.sleep(.5); print('contact ok ->', await q.inner_text('#cMsg'), '| cleared', await q.input_value('#cTel') == '')
+            await q.route('**/rpc/get_in_touch', lambda r: sent.append(r.request.post_data) or r.fulfill(status=200, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}, content_type='application/json', body='true'))
+            sent = []; await q.click('#topics label:nth-child(2)'); await q.fill('#cNote', 'Call after 5 Jan'); await q.fill('#cTel', '+65 8123 4567'); await q.fill('#cMail', ''); await q.click('#cGo'); await asyncio.sleep(.5); print('contact ok ->', await q.inner_text('#cMsg'), '| cleared', await q.input_value('#cTel') == '', sent)
             await q.locator('#biz').screenshot(path=SHOT / 'biz.png'); await q.locator('#one').screenshot(path=SHOT / 'one.png')
             await q.locator('#after2').screenshot(path=SHOT / 'otters.png')
             print('still on the board', await q.evaluate("document.querySelectorAll('#rows .me').length") == 1)

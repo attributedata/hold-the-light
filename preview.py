@@ -13,7 +13,7 @@ async def main():
           x.font='600 38px Figtree';x.fillText('45 seconds. Six messages.',60,346);x.fillText('One of them matters.',60,396);
           x.fillStyle='#ffc845';x.beginPath();x.roundRect(56,456,290,92,46);x.fill();x.fillStyle='#08252d';x.font='400 40px "Dela Gothic One"';x.textAlign='center';x.fillText('Cast off',201,517);
           c.style.cssText='position:fixed;inset:0;z-index:9';document.body.append(c)}""")
-        await q.screenshot(path=root / 'docs/card.jpg', type='jpeg', quality=86); await b.close()
+        await q.screenshot(path=root / 'card.jpg', type='jpeg', quality=86); await b.close()
 asyncio.run(main())
 
-import shutil; shutil.copy(root / 'docs/card.jpg', root / 'dist/card.jpg')
+import shutil; shutil.copy(root / 'card.jpg', root / 'dist/card.jpg')

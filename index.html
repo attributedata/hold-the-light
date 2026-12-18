@@ -187,44 +187,75 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 
 <style>
 #biz{background:#fff}
-#biz dl{display:grid;gap:22px 36px;margin:30px 0;grid-template-columns:minmax(0,1fr)}
+#biz .cols{display:grid;gap:30px;align-items:center;grid-template-columns:minmax(0,1fr)}
+#biz .say p{margin-top:14px}
+#stack{list-style:none;margin:0;padding:22px 16px;border-radius:26px;background:linear-gradient(#1c5763,#c65a5c 62%,#ff9a6a);display:grid;gap:9px}
+#stack li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;background:rgba(255,255,255,.62);border-radius:16px;padding:9px 14px 9px 10px;line-height:1.3;font-size:15px}
+#stack i{grid-row:1/3;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font:400 18px/1 "Dela Gothic One",sans-serif}
+#stack .home{background:#fff}
+#stack .brand{background:var(--sun);font-size:17px;padding-block:14px;margin:5px -6px;box-shadow:0 7px 0 rgba(8,37,45,.25)}
+#biz dl{display:grid;gap:22px 36px;margin:38px 0 30px;grid-template-columns:minmax(0,1fr)}
 #biz dt{font:400 20px/1.2 "Dela Gothic One",sans-serif;border-top:4px solid var(--coral);padding-top:12px;margin-bottom:6px}
 #biz dd{margin:0}
-#biz .close{font-size:clamp(20px,3.6vw,25px);line-height:1.4;font-weight:600}
+#biz .close{font:400 clamp(22px,4.4vw,30px)/1.2 "Dela Gothic One",sans-serif;text-wrap:balance}
 #biz .row{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 14px}
 #reach{margin-top:36px;border-top:4px solid var(--coral);padding-top:16px}
-#reach h3{font-size:20px;margin-bottom:14px}
+#reach h3{font-size:22px;margin-bottom:14px}
 #reach .f{display:grid;gap:14px 20px;grid-template-columns:minmax(0,1fr)}
-#reach .f label{font-weight:600;font-size:15px}
-#reach .f input{display:block;width:100%;margin-top:5px;font:500 17px/1.3 Figtree,system-ui,sans-serif;min-height:50px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+#reach .t{font-weight:600;font-size:15px}
+#reach .t input,#reach textarea{display:block;width:100%;margin-top:5px;font:500 17px/1.4 Figtree,system-ui,sans-serif;min-height:50px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+#reach textarea{min-height:92px;resize:vertical}
+#reach textarea::placeholder{color:#5d7379}
+#reach fieldset{border:0;margin:20px 0 14px;padding:0}
+#reach legend{font-weight:600;font-size:15px;padding:0;margin-bottom:8px}
+#topics{display:flex;flex-wrap:wrap;gap:8px}
+#topics label{position:relative;cursor:pointer}
+#topics input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#topics span{display:flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--ink);font-weight:600;font-size:15px}
+#topics input:checked+span{background:var(--ink);color:#fff}
+#topics input:focus-visible+span{outline:3px solid var(--red);outline-offset:3px}
 #reach .ok{display:flex;gap:12px;align-items:flex-start;margin:18px 0;line-height:1.45;cursor:pointer}
 #reach .ok input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--red)}
 #cMsg{font-weight:600;min-height:1.5em;margin:12px 0 6px}
 @media(min-width:640px){#reach .f{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:800px){#biz dl{grid-template-columns:repeat(3,minmax(0,1fr))}#biz .cols{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:56px}}
 #biz .alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
-@media(min-width:800px){#biz dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <section class="band" id="biz">
-  <h2>Every customer has a message from home</h2>
-  <p>Six messages crossed the screen and one was worth opening. Customers live like that all day. Finding the one that matters to them is the work we do at Attribute Data.</p>
+  <div class="cols">
+    <div class="say">
+      <h2>A message worth opening</h2>
+      <p>Customers are wanted everywhere at once. Home comes first, as it should. After home there’s everyone else, and your brand is in that pile.</p>
+      <p>It can still matter to them. If they give it a moment, the moment has to be worth it.</p>
+      <p>That’s where we come in. We work out what customers need and how they behave, then put that knowledge into products, services and experiences that fit them.</p>
+    </div>
+    <ul id="stack" aria-label="A customer’s phone, with your brand among the messages">
+      <li class="home"><i style="background:#e2683c">H</i><b>Home</b><span>Eaten already?</span></li>
+      <li><i style="background:#0f7d74">47</i><b>Office group</b><span>47 unread messages</span></li>
+      <li class="brand"><i style="background:#08252d">?</i><b>Your brand</b><span>What would make them open this?</span></li>
+      <li><i style="background:#d6336c">%</i><b>Flash Deal</b><span>40% off. Ends in 5 minutes!!</span></li>
+    </ul>
+  </div>
   <dl>
-    <div><dt>Their attention</dt><dd>Where they look, where they pause and where they leave.</dd></div>
-    <div><dt>Their needs</dt><dd>What they came to do, and what got in the way.</dd></div>
-    <div><dt>Their story</dt><dd>Who they are across channels and over time, with their consent.</dd></div>
+    <div><dt>What they need</dt><dd>What they came to do, and what got in the way.</dd></div>
+    <div><dt>How they behave</dt><dd>Where they look, where they pause and where they leave.</dd></div>
+    <div><dt>What we make with it</dt><dd>Products, services and experiences in tune with both.</dd></div>
   </dl>
-  <p class="close">That’s the start of products and experiences that matter to them. Let’s make one together in 2027.</p>
-  <div class="row"><a class="btn" id="bizWa" target="_blank" rel="noopener">Talk to Jo on WhatsApp</a><a class="btn alt" id="bizMail">Email us</a></div>
-  <p class="small">+65 9326 7079, contactus@attributedata.com</p>
+  <p class="close">Let’s make them want to open yours.</p>
+  <div class="row"><a class="btn" id="bizWa" target="_blank" rel="noopener">Talk to Jo on WhatsApp</a><a class="btn alt" id="bizMail">Email</a></div>
+  <p class="small">+65 9326 7079, joannateo@attributedata.com</p>
   <form id="reach">
     <h3>Or ask us to get in touch</h3>
     <div class="f">
-      <label for="cName">Name<input id="cName" maxlength="60" autocomplete="name" required></label>
-      <label for="cCo">Company<input id="cCo" maxlength="80" autocomplete="organization"></label>
-      <label for="cTel">Mobile number<input id="cTel" type="tel" maxlength="20" autocomplete="tel"></label>
-      <label for="cMail">Email<input id="cMail" type="email" maxlength="120" autocomplete="email"></label>
+      <label class="t" for="cName">Name<input id="cName" maxlength="60" autocomplete="name" required></label>
+      <label class="t" for="cCo">Company<input id="cCo" maxlength="80" autocomplete="organization"></label>
+      <label class="t" for="cTel">Mobile number<input id="cTel" type="tel" maxlength="20" autocomplete="tel"></label>
+      <label class="t" for="cMail">Email<input id="cMail" type="email" maxlength="120" autocomplete="email"></label>
     </div>
+    <fieldset><legend>What’s on your mind?</legend><div id="topics"></div></fieldset>
+    <label class="t" for="cNote">Note<textarea id="cNote" maxlength="500" rows="3" placeholder="Anything that helps us come prepared"></textarea></label>
     <label class="ok" for="cOk"><input id="cOk" type="checkbox" required><span id="cText">Attribute Data may use these details to contact me about working together.</span></label>
-    <button id="cGo">Send to Jo</button>
+    <button id="cGo">Let’s hear from you</button>
     <p id="cMsg" role="status"></p>
     <p class="small">A number or an email is enough. These details never appear on the board. To have them deleted, write to contactus@attributedata.com.</p>
   </form>
@@ -239,9 +270,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 #chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
 #chips button{background:#fff;color:var(--ink);font-size:15px;min-height:44px;padding:9px 16px}
 #acts{display:flex;flex-wrap:wrap;gap:10px}
-#acts>*{flex:1 1 130px}
-#acts #send{flex-basis:100%;background:var(--red);min-height:58px;font-size:19px}
-#acts #share,#acts #jo{flex-basis:45%}
+#acts>*{flex:1 1 150px;min-height:56px;font-size:18px}
+#send{background:var(--red)}
+.fun{margin:0 0 14px;font-weight:600;font-size:19px;line-height:1.4}
+#menu{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+#menu a{flex:1 1 110px}
+#one .small{margin-top:10px}
 #acts .alt{background:#fff;color:var(--ink)}
 #status{min-height:1.6em;margin:12px 0 0;font-weight:600}
 #card{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:18px;transform:rotate(1.5deg);box-shadow:10px 12px 0 rgba(8,37,45,.22)}
@@ -254,16 +288,18 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
       <label for="oneIn">My attention goes to</label>
       <input id="oneIn" maxlength="48" autocomplete="off" placeholder="Dinner with no phones">
       <div id="chips"></div>
+      <p class="fun">Had fun? Share it with your community, and tag Attribute Data.</p>
       <div id="acts">
-        <button id="send" hidden>Share my card</button>
+        <button class="alt" id="share">Save the card</button>
+        <button id="send" aria-expanded="false">Share</button>
+      </div>
+      <div id="menu" hidden>
         <a class="btn" id="li" target="_blank" rel="noopener">LinkedIn</a>
         <a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a>
         <a class="btn" id="tg" target="_blank" rel="noopener">Telegram</a>
-        <button id="ig">Instagram</button>
-        <button class="alt" id="share">Save the card</button>
-        <a class="btn alt" id="jo" target="_blank" rel="noopener">Talk to Jo</a>
       </div>
       <p id="status" role="status"></p>
+      <p class="small">On LinkedIn we’re @attributedata. On Instagram, @attributedatasg.</p>
     </div>
     <canvas id="card" width="1080" height="1350" role="img" aria-label="Card for 2027"></canvas>
   </div>
@@ -301,7 +337,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 </style>
 <section class="band" id="thanks">
   <h2>Thank you for 2026</h2>
-  <p>For the projects, the hard questions and the patience.</p>
+  <p>To our clients, friends and industry partners: thank you for your support, your hard questions and your patience this year.</p>
   <p>Our wish for 2027: hold the light, and look up <span id="wish">now and then</span>.</p>
   <p>The team at Attribute Data</p>
 </section>
@@ -333,7 +369,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 /* ---------- Settings ---------- */
 const CONFIG={
   whatsapp:'6593267079',
-  email:'contactus@attributedata.com',
+  email:'joannateo@attributedata.com',
   url:'https://attributedata.github.io/hold-the-light/',        // public address of the game, filled in by build.py
   linkedin:'attributedata', linkedinPage:'https://www.linkedin.com/company/6426797',
   instagram:'attributedatasg',
@@ -711,13 +747,15 @@ function reveal(said){
 for(const q of $('quiz').children)q.addEventListener('click',()=>reveal(q.textContent));
 
 /* ---------- Contact details: write-only, kept apart from the board ---------- */
-const SNAG={contact:'A mobile number or an email is needed.',phone:'That number looks off. Try it with the country code, such as +65.',email:'That email looks off.',name:'A name is needed.',busy:'Too many at once. Try again in a minute.'};
+const TOPICS=['Understanding our customers','Getting our data in order','Personalised experiences','Using AI at work','Training for the team','Just saying hello'];
+$('topics').innerHTML=TOPICS.map((x,i)=>`<label for="tp${i}"><input type="checkbox" id="tp${i}" value="${x}"><span>${x}</span></label>`).join('');
+const SNAG={contact:'A mobile number or an email is needed.',phone:'That number looks off. Try it with the country code, such as +65.',email:'That email looks off.',name:'A name is needed.',note:'That note is a little long. 500 characters is the most it takes.',busy:'Too many at once. Try again in a minute.'};
 $('reach').addEventListener('submit',async e=>{e.preventDefault();
   const v=i=>$(i).value.trim(), m=x=>{$('cMsg').textContent=x};
   if(!v('cTel')&&!v('cMail')){m(SNAG.contact);$('cTel').focus();return}
   if(window.claude?.use){m('This preview doesn’t take contact details. The live page does.');return}
   $('cGo').disabled=true;m('Sending…');
-  try{await rpc('leave_contact',{p_name:v('cName'),p_company:v('cCo'),p_phone:v('cTel'),p_email:v('cMail'),p_consent:$('cText').textContent});$('reach').reset();m('Thank you. Jo will be in touch.')}
+  try{await rpc('get_in_touch',{p_name:v('cName'),p_company:v('cCo'),p_phone:v('cTel'),p_email:v('cMail'),p_topics:[...document.querySelectorAll('#topics input:checked')].map(x=>x.value),p_note:v('cNote'),p_consent:$('cText').textContent});$('reach').reset();m('Thank you. We’ll be in touch.')}
   catch(x){m(SNAG[x.message]||'That didn’t go through. WhatsApp and email above still work.')}
   $('cGo').disabled=false});
 
@@ -752,7 +790,7 @@ function card(){
 const place=()=>{const me=posted&&data&&data.rows.find(r=>r.me);return me&&res&&data.total>4&&me.metres===res.metres?`, no. ${me.rank} of ${data.total} on the board`:''};
 const words=()=>`In 2027, my attention goes to: ${val()}.`+(res?`\n\n${num(res.metres)} metres in Hold the light${place()}.`:'');
 const link=()=>CONFIG.url?`\n\n${CONFIG.url}`:'';
-const caption=net=>`${words()}\n\nA 45-second crossing by @${CONFIG[net]}.${link()}`;
+const by=tag=>`${words()}\n\nA 45-second game by Attribute Data ${tag}. #HoldTheLight`;
 const NAME='my-2027-card.jpg';
 let file=null,redo=0;
 /* The picture is made ahead of the tap, because phones only open the share sheet straight from a tap. */
@@ -764,11 +802,11 @@ function sync(){
   card();ready();
   const u=encodeURIComponent(CONFIG.url);
   $('li').href='https://www.linkedin.com/sharing/share-offsite/?url='+u;
-  $('wa').href='https://wa.me/?text='+encodeURIComponent(words()+link());
-  $('tg').href=`https://t.me/share/url?url=${u}&text=${encodeURIComponent(words())}`;
-  $('jo').href=chat(`${GAME} ${res?`${name?`My boat ${name}`:'My boat'} made ${num(res.metres)} metres. `:''}In 2027, my attention goes to: ${val()}.`);
+  $('wa').href='https://wa.me/?text='+encodeURIComponent(by('@'+CONFIG.instagram)+link());
+  $('tg').href=`https://t.me/share/url?url=${u}&text=${encodeURIComponent(by('@'+CONFIG.instagram))}`;
+const me=`${GAME}${res?` ${name?`My boat ${name}`:'My boat'} made ${num(res.metres)} metres.`:''}${inp.value.trim()?` In 2027, my attention goes to: ${val()}.`:''} I'd like to talk about our customers.`;
+  $('bizWa').href=chat(me);$('bizMail').href=`mailto:${CONFIG.email}?subject=${encodeURIComponent('From the Hold the light game')}&body=${encodeURIComponent(me)}`;
 }
-$('bizWa').href=chat(`${GAME} I'd like to talk about our customers.`);$('bizMail').href=`mailto:${CONFIG.email}?subject=${encodeURIComponent('From the Hold the light game')}&body=${encodeURIComponent(`${GAME} I'd like to talk about our customers.`)}`;
 $('liPage').href=CONFIG.linkedinPage;$('igPage').href=`https://www.instagram.com/${CONFIG.instagram}/`;
 inp.addEventListener('input',sync);
 let saver=null;Promise.resolve(window.claude?.use?.('downloads')).then(d=>{saver=d||null}).catch(()=>{});
@@ -780,29 +818,18 @@ async function save(){
   if(window.claude)throw 0;
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=NAME;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
-/* Neither app lets a website fill in the post, so the caption goes to the clipboard, tag included. */
-async function sheet(after){
-  try{await navigator.share({files:[file]});tell(after)}catch(e){if(e.name!=='AbortError')throw e;tell('')}
-}
-$('li').addEventListener('click',async()=>{
-  const ok=await copy(caption('linkedin'));
-  tell((ok?'Caption copied. Paste it above the picture. ':'')+`For a live tag, type @${CONFIG.linkedin} and pick Attribute Data.`);
-});
-/* Phones: one button opens the phone's own share menu with the card and the link. */
-const menu=()=>{try{return !window.claude&&matchMedia('(pointer:coarse)').matches&&!!navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],NAME,{type:'image/jpeg'})]})}catch{return false}};
-$('send').hidden=!menu();
+/* LinkedIn won't let a website fill in a post, so the caption is copied, tag included. */
+$('li').addEventListener('click',async()=>{const ok=await copy(by('@'+CONFIG.linkedin)+link());
+  tell((ok?'Caption copied. Paste it above the picture. ':'')+`For a live tag, type @${CONFIG.linkedin} and pick Attribute Data.`)});
+/* One button. Phones get their own share menu with the card, the words and the link. Elsewhere it opens three links. */
 $('send').addEventListener('click',async()=>{
-  if(!file){tell('The card is still drying. Try again.');return}
-  copy(words()+link());
-  try{await navigator.share({files:[file],text:words()+link()});tell('The words and link are copied too, in case the app dropped them.')}
-  catch(e){if(e.name!=='AbortError')tell('The share menu is blocked here. The buttons below still work.')}
-});
-$('ig').addEventListener('click',async()=>{
-  const copied=copy(caption('instagram'));
-  if(phone()){tell('Pick Instagram, then paste the caption. The tag is in it.');
-    try{await sheet('Caption copied, tag included.');return}catch{}}
-  try{await save();tell(await copied?'Card saved and caption copied, tag included. Both are ready for Instagram.':`Card saved. The tag is @${CONFIG.instagram}.`)}
-  catch{tell(`Couldn't save the card here. A screenshot works too. The tag is @${CONFIG.instagram}.`)}
+  const text=by('@'+CONFIG.instagram)+link();
+  if(phone()&&!window.claude){
+    copy(text);
+    try{await navigator.share({files:[file],text});tell('The caption is copied too, tag included, in case the app dropped it.');return}
+    catch(e){if(e.name==='AbortError')return}
+  }
+  const open=$('menu').hidden;$('menu').hidden=!open;$('send').setAttribute('aria-expanded',open);
 });
 $('share').addEventListener('click',async()=>{try{await save();tell('Card saved.')}catch{tell("Couldn't save it here. A screenshot works too.")}});
 
