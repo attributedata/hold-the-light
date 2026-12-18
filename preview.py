@@ -17,3 +17,4 @@ async def main():
 asyncio.run(main())
 
 import shutil; shutil.copy(root / 'card.jpg', root / 'dist/card.jpg')
+shutil.copy(root / 'card.jpg', root / 'docs/card.jpg')

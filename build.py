@@ -1,6 +1,6 @@
 """Build the game: inlines fonts so the page makes no outside requests.
 
-python3 build.py                      -> index.html (served by GitHub Pages from the main folder) and dist/ (preview copy)
+python3 build.py                      -> index.html and docs/index.html (identical, so either GitHub Pages folder works) and dist/ (preview copy)
 python3 build.py https://your.address -> same, for a different address
 Fonts (both OFL-1.1): cd fonts && npm i --ignore-scripts
 """
@@ -33,8 +33,8 @@ assert html.count("url:''") == 1
 html = (html.replace('/*FONTS*/', css)
         .replace('<!--LOGO-->', (root / 'brand/logo-path.txt').read_text()))
 PREVIEW = 'https://claude.ai/artifact/EacUeoXg3LxsJ4frnKVwB6'
-for folder, head, url in (('dist', '<link rel="artifact-thumbnail" href="card.jpg">', PREVIEW), ('.', csp + '\n' + og, site + '/')):
+for folder, head, url in (('dist', '<link rel="artifact-thumbnail" href="card.jpg">', PREVIEW), ('.', csp + '\n' + og, site + '/'), ('docs', csp + '\n' + og, site + '/')):
     (root / folder).mkdir(exist_ok=True)
     (root / folder / 'index.html').write_text(html.replace('<!--OG-->', head).replace("url:''", f"url:'{url}'"))
-(root / '.nojekyll').touch()
+(root / '.nojekyll').touch(); (root / 'docs/.nojekyll').touch()
 print('built for', site, len(html) // 1024, 'KB')
