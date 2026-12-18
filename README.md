@@ -9,8 +9,8 @@ Year-end game for Attribute Data clients and partners. One static page, with a s
 - Logo: `brand/trace.py` made the vector version from the 295x63 website logo. Swap in an official SVG if there is one
 - Greeting by name: add `#to=Mei+Ling` to the link. The name stays in the browser and never reaches the server.
 
-## The short address
-The card prints `CONFIG.short`. Today that is attributedata.vercel.app, a Vercel project named `attributedata` that only forwards to the game. To use attributedata.com/light instead, forward it to `https://attributedata.github.io/hold-the-light/?s=im`, change `CONFIG.short` and rebuild. Keep the old one forwarding, because saved cards carry it.
+## The address on the card
+The card prints `CONFIG.short`. Once attributedata.com/2026light forwards to `https://attributedata.github.io/hold-the-light/?s=im`, put that in and rebuild. Cards saved on 19 Dec 2026 between about 00:20 and 01:10 carry attributedata.vercel.app, which forwards to the game for now and is reserved for the new website.
 
 ## The board
 Supabase project `hold-the-light` (Singapore). The page can only call `board`, `log_crossing`, `remove_crossing` and `get_in_touch`. The tables sit in a private schema. The database works out the distance from the steering trace, and keeps each browser's best run. The tally stays up: `db/005_keep_board.sql` took away the closing date and the January wipe that `db/001_board.sql` set up.

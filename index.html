@@ -424,7 +424,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 const CONFIG={
   whatsapp:'6593267079',
   email:'joannateo@attributedata.com',
-  short:'attributedata.vercel.app', // easy-to-type address printed on the card. It forwards to the game
+  short:'attributedata.github.io/hold-the-light', // address printed on the card. Next: attributedata.com/2026light, once it forwards here
   url:'https://attributedata.github.io/hold-the-light/',        // public address of the game, filled in by build.py
   linkedin:'attributedata', linkedinPage:'https://www.linkedin.com/company/6426797',
   instagram:'attributedata',
@@ -993,7 +993,7 @@ function card(){
   c.save();c.translate(52,h-120);c.scale(1.22,1.22);c.fillStyle='#242056';c.fill(LOGO,'evenodd');c.restore();
   c.textAlign='right';c.fillStyle='#08252d';c.font='700 31px Figtree,sans-serif';
   c.font='500 27px Figtree,sans-serif';c.fillText('Play Hold the light at',w-52,h-112,560);
-  c.font='700 38px Figtree,sans-serif';c.fillText(CONFIG.short,w-52,h-70,600);
+  c.font=`700 ${CONFIG.short.length>28?30:38}px Figtree,sans-serif`;c.fillText(CONFIG.short,w-52,h-70,600);
   c.font='500 27px Figtree,sans-serif';c.fillText('@'+CONFIG.instagram,w-52,h-30);
 }
 const place=()=>{const me=posted&&data&&data.rows.find(r=>r.me);return me&&res&&data.total>4&&me.metres===res.metres?`, no. ${me.rank} of ${data.total} on the board`:''};
