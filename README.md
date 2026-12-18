@@ -10,7 +10,7 @@ Year-end game for Attribute Data clients and partners. One static page, no backe
 - Greeting by name: add `#to=Mei+Ling` to the link. The name stays in the browser and never reaches the server.
 
 ## The board
-Supabase project `hold-the-light` (Singapore). The page can only call `board`, `log_crossing`, `remove_crossing` and `get_in_touch`. The tables sit in a private schema. The database works out the distance from the steering trace, keeps each browser's best run, and wipes everything after 31 January 2027. The migration is `db/001_board.sql`.
+Supabase project `hold-the-light` (Singapore). The page can only call `board`, `log_crossing`, `remove_crossing` and `get_in_touch`. The tables sit in a private schema. The database works out the distance from the steering trace, and keeps each browser's best run. The tally stays up: `db/005_keep_board.sql` took away the closing date and the January wipe that `db/001_board.sql` set up.
 - Hide a name: set `hidden` to true on its row in `private.crossings`
 - Names to refuse: add lowercase words to `private.blocked_words`
 - Free projects pause after a quiet spell. The game still works; the board says it is out of reach until the project is resumed
