@@ -27,7 +27,7 @@ function score(){
 function band(A,out){
   const hz=m=>440*2**((m-69)/12), N=A.createBuffer(1,A.sampleRate*2,A.sampleRate), nd=N.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   const G=(v,to)=>{const g=A.createGain();g.gain.value=v;g.connect(to);return g}, F=(type,f,q,to)=>{const b=A.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.connect(to);return b};
-  const master=G(1,out),squeeze=A.createDynamicsCompressor();squeeze.threshold.value=-16;squeeze.ratio.value=3;squeeze.attack.value=.01;squeeze.release.value=.25;squeeze.connect(G(.62,master));
+  const master=G(1,out),squeeze=A.createDynamicsCompressor();squeeze.threshold.value=-16;squeeze.ratio.value=3;squeeze.attack.value=.01;squeeze.release.value=.25;squeeze.connect(G(.95,master));
   const water=F('lowpass',12000,.4,squeeze),dry=G(1,water);
   const ir=A.createBuffer(2,A.sampleRate*2.4,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i<d.length;i++){y+=.45*(Math.random()*2-1-y);d[i]=y*(1-i/d.length)**3}}
   const room=A.createConvolver();room.buffer=ir;room.connect(G(.5,water));
@@ -51,9 +51,12 @@ function band(A,out){
   return{play:(k,at,m,v,d)=>K[k](at,m,v,d),water,master,
     last(at){[38,50].forEach(m=>K.bass(at,m,.8,2.4));[57,61,64,66].forEach(m=>K.pad(at,m,1,3.2));[62,66,69,73,76,81,85].forEach((m,i)=>K.bell(at+i*.085,m,.55))}};
 }
+const label=()=>{for(const i of['snd','snd0'])$(i).setAttribute('aria-pressed',music.on)};
 const under=l=>340*Math.pow(12000/340,clamp(l,0,1));
 const music={on:store.get('music')!=='off',A:null,b:null,S:score(),i:0,zero:0,depth:1,
-  wake(){try{if(!this.A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.A=new C();this.b=band(this.A,this.A.destination)}
+  /* iPhones in silent mode mute web music unless the page says it is playback. Handed back after the tune, so other apps can carry on. */
+  session(v){try{if(navigator.audioSession)navigator.audioSession.type=v}catch{}},
+  wake(){this.session('playback');clearTimeout(this.rest);try{if(!this.A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.A=new C();this.b=band(this.A,this.A.destination)}
     if(this.A.state!=='running'&&!document.hidden)this.A.resume().catch(()=>{})}catch{this.A=null}},
   live(){return this.on&&this.A&&this.A.state==='running'},
   fade(v,k){const g=this.b.master.gain,now=this.A.currentTime;g.cancelScheduledValues(now);g.setTargetAtTime(v,now,k)},
@@ -65,9 +68,9 @@ const music={on:store.get('music')!=='off',A:null,b:null,S:score(),i:0,zero:0,de
       this.b.play(n.k,Math.max(now,this.zero+n.t),n.m,n.v*(calm>.5&&n.k==='bell'?1.25:1),n.d)}
     if(Math.abs(lit-this.depth)>.04){this.depth=lit;this.b.water.frequency.setTargetAtTime(under(lit),now,.09)}},
   ping(){if(this.live())this.b.play('ping',this.A.currentTime+.01,0,1)},
-  finish(){if(!this.live())return;const now=this.A.currentTime;this.b.water.frequency.setTargetAtTime(12000,now,.1);this.b.last(now+.03)},
-  set(v){this.on=v;store.set('music',v?'on':'off');$('snd').setAttribute('aria-pressed',v);if(!v){if(this.A)this.fade(0,.08)}else if(mode==='play')this.start();else{this.wake();if(this.A)this.fade(1,.05)}}
+  finish(){if(!this.live())return;const now=this.A.currentTime;this.b.water.frequency.setTargetAtTime(12000,now,.1);this.b.last(now+.03);this.rest=setTimeout(()=>{if(mode!=='play')this.session('auto')},9000)},
+  set(v){this.on=v;store.set('music',v?'on':'off');label();if(!v){if(this.A)this.fade(0,.08);this.session('auto')}else if(mode==='play')this.start();else{this.wake();if(this.A)this.fade(1,.05)}}
 };
-$('snd').setAttribute('aria-pressed',music.on);
-$('snd').addEventListener('click',()=>{music.set(!music.on);if(mode==='play')$('snd').blur()});
+$('snd0').innerHTML=$('snd').innerHTML;label();
+for(const i of['snd','snd0'])$(i).addEventListener('click',()=>{music.set(!music.on);if(mode==='play')$(i).blur()});
 document.addEventListener('visibilitychange',()=>{if(music.A)document.hidden?music.A.suspend():music.A.resume().catch(()=>{})});

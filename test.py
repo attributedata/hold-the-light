@@ -85,7 +85,7 @@ async def music(b):
     assert seen['in light']['cut'] > 5000 > 2000 > seen['outside']['cut'] and seen['off']['vol'] < .05 < .8 < seen['on again']['vol'] and not seen['after reload']['on']
     for w in (320, 360, 390, 844):
         await q.set_viewport_size({'width': w, 'height': 390 if w == 844 else 640}); await asyncio.sleep(.2)
-        print(w, 'music button clear', await q.evaluate("(()=>{const r=e=>document.querySelector(e).getBoundingClientRect(),a=r('#snd');return['#start','#skip','#intro p'].every(x=>{const b=r(x);return a.left>=b.right||a.right<=b.left||a.top>=b.bottom||a.bottom<=b.top})})()"))
+        print(w, 'music button clear', await q.evaluate("(()=>{const r=e=>document.querySelector(e).getBoundingClientRect(),a=r('#snd0');return['#start','#skip','#intro p'].every(x=>{const b=r(x);return a.left>=b.right||a.right<=b.left||a.top>=b.bottom||a.bottom<=b.top})})()"))
         if w in (320, 844): await q.screenshot(path=SHOT / f'music-{w}.png')
 
 async def main():
