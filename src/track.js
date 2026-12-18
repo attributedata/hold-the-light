@@ -3,7 +3,7 @@
    or anything a player typed. Off in previews, in automated tests, for browsers that ask not to be tracked,
    and for anyone who turns it off in "How the game was made". */
 const GA='';
-const FROM={wa:['whatsapp','message'],em:['email','email'],mc:['mailchimp','email'],sh:['player','share'],im:['card','image']};
+const FROM={wa:['whatsapp','message'],em:['email','email'],mc:['mailchimp','email'],sh:['player','share'],im:['card','image'],li:['linkedin','share'],ar:['linkedin','article']};
 const counter={sync(){},frame:null,ready:false,queue:[],
   allowed(){return !!GA&&/^https?:$/.test(location.protocol)&&!navigator.webdriver&&!navigator.globalPrivacyControl&&navigator.doNotTrack!=='1'&&store.get('count')!=='off'},
   /* view: true sends a page view. Otherwise later events are just filed under the part the player is in. */
@@ -13,7 +13,7 @@ const counter={sync(){},frame:null,ready:false,queue:[],
   send(m){this.frame.contentWindow.postMessage(['htl',...m],location.origin)},
   start(){
     if(!this.allowed())return;
-    const q=new URLSearchParams(location.search),u=new URLSearchParams(),f=FROM[q.get('s')];
+    const q=new URLSearchParams(location.search),u=new URLSearchParams(),f=FROM[q.get('s')||q.get('utm_source')];
     if(f){u.set('utm_source',f[0]);u.set('utm_medium',f[1]);u.set('utm_campaign','holiday_2026')}
     else for(const k of['utm_source','utm_medium','utm_campaign'])if(/^[\w-]{1,40}$/.test(q.get(k)||''))u.set(k,q.get(k));
     /* The address goes without its #to=Name part, and the referring page without its query. */

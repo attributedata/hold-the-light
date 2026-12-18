@@ -20,7 +20,7 @@ Supabase project `hold-the-light` (Singapore). The page can only call `board`, `
 
 ## Counting (Google Analytics)
 Put the measurement ID in `GA` at the top of `build.py` and rebuild. Empty means nothing is counted. Google's script runs in `count.html`, a hidden frame that can't see the game, the links or the form. It only gets what `track()` passes on (`src/track.js`). Never pass names, boat names, contact details or anything typed: Google's terms count names and usernames as personal data. `board_log` carries `player_code`, the first 8 characters of `token_hash` in `private.crossings`, so a boat's name can be looked up on our side.
-- Where visits come from: `?s=wa` WhatsApp, `?s=em` Outlook email, `?s=mc` Mailchimp, `?s=sh` shared by a player, `?s=im` typed from the card image (the short address adds this). Put it before `#to=Name`.
+- Where visits come from: `?s=wa` WhatsApp, `?s=em` Outlook email, `?s=mc` Mailchimp, `?s=sh` shared by a player, `?s=im` card image, `?s=li` shared on LinkedIn, `?s=ar` the LinkedIn article. The same codes work as `?utm_source=im`. tinyurl.com/holdthelight carries no label, so visits from the card mostly show as Direct. Put it before `#to=Name`.
 - Pages: each part of the scroll sends a page view of its own, such as `/hold-the-light/customers`, the first time someone stays on it for a second. `section_time` carries the seconds
 - Events: game_start, game_finish, game_skip, message_open, board_log, section_time, quiz_answer, card_save, share, follow_click, contact_click, website_click, generate_lead, feedback_send, music_toggle
 

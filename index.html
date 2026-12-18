@@ -443,7 +443,7 @@ const store={get:k=>{try{return localStorage.getItem('htl-'+k)}catch{return null
    or anything a player typed. Off in previews, in automated tests, for browsers that ask not to be tracked,
    and for anyone who turns it off in "How the game was made". */
 const GA='G-T92ZBPL6FQ';
-const FROM={wa:['whatsapp','message'],em:['email','email'],mc:['mailchimp','email'],sh:['player','share'],im:['card','image']};
+const FROM={wa:['whatsapp','message'],em:['email','email'],mc:['mailchimp','email'],sh:['player','share'],im:['card','image'],li:['linkedin','share'],ar:['linkedin','article']};
 const counter={sync(){},frame:null,ready:false,queue:[],
   allowed(){return !!GA&&/^https?:$/.test(location.protocol)&&!navigator.webdriver&&!navigator.globalPrivacyControl&&navigator.doNotTrack!=='1'&&store.get('count')!=='off'},
   /* view: true sends a page view. Otherwise later events are just filed under the part the player is in. */
@@ -453,7 +453,7 @@ const counter={sync(){},frame:null,ready:false,queue:[],
   send(m){this.frame.contentWindow.postMessage(['htl',...m],location.origin)},
   start(){
     if(!this.allowed())return;
-    const q=new URLSearchParams(location.search),u=new URLSearchParams(),f=FROM[q.get('s')];
+    const q=new URLSearchParams(location.search),u=new URLSearchParams(),f=FROM[q.get('s')||q.get('utm_source')];
     if(f){u.set('utm_source',f[0]);u.set('utm_medium',f[1]);u.set('utm_campaign','holiday_2026')}
     else for(const k of['utm_source','utm_medium','utm_campaign'])if(/^[\w-]{1,40}$/.test(q.get(k)||''))u.set(k,q.get(k));
     /* The address goes without its #to=Name part, and the referring page without its query. */
@@ -998,7 +998,7 @@ function card(){
 }
 const place=()=>{const me=posted&&data&&data.rows.find(r=>r.me);return me&&res&&data.total>4&&me.metres===res.metres?`, no. ${me.rank} of ${data.total} on the board`:''};
 const link=()=>CONFIG.url?`\n\n${CONFIG.url}`:'';
-const sent=()=>CONFIG.url?`\n\n${CONFIG.url}${SHARED}`:'', SHARED=CONFIG.url.includes('claude.ai')?'':'?s=sh';
+const sent=()=>CONFIG.url?`\n\n${CONFIG.url}${SHARED}`:'', SHARED=CONFIG.url.includes('claude.ai')?'':'?s=sh', LINKED=SHARED&&'?s=li';
 const by=tag=>`Happy Holidays! I was just having some fun with a little game about attention by Attribute Data (${tag}).`+
   (res?` ${name?`My boat ${name}`:'My boat'} stayed in the light for ${res.held}% of the crossing and sailed ${num(res.metres)} metres${place()}.`:'')+` Try it and see how far you get!`+
   (inp.value.trim()?`\n\nIn 2027, my attention goes to: ${val()}.`:'')+`\n\n#HoldTheLight`;
@@ -1012,7 +1012,7 @@ const chat=text=>`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(tex
 function sync(){
   card();ready();$('card').setAttribute('aria-label',`Card: In 2027, my attention goes to ${val()}.`+(res?` ${name||'This boat'} stayed in the light for ${res.held}% of the crossing.`:''));
   const u=encodeURIComponent(CONFIG.url);
-  $('li').href='https://www.linkedin.com/sharing/share-offsite/?url='+u;
+  $('li').href='https://www.linkedin.com/sharing/share-offsite/?url='+u+encodeURIComponent(LINKED);
   $('wa').href='https://wa.me/?text='+encodeURIComponent(by('@'+CONFIG.instagram)+sent());
   $('tg').href=`https://t.me/share/url?url=${u+encodeURIComponent(SHARED)}&text=${encodeURIComponent(by('@'+CONFIG.instagram))}`;
 const me=`${GAME}${res?` ${name?`My boat ${name}`:'My boat'} made ${num(res.metres)} metres.`:''}${inp.value.trim()?` In 2027, my attention goes to: ${val()}.`:''} I'd like to talk about our customers.`;
@@ -1030,7 +1030,7 @@ async function save(){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=NAME;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 /* LinkedIn won't let a website fill in a post, so the caption is copied, tag included. */
-$('li').addEventListener('click',async()=>{const ok=await copy(by('@'+CONFIG.linkedin)+link());
+$('li').addEventListener('click',async()=>{const ok=await copy(by('@'+CONFIG.linkedin)+link()+LINKED);
   tell((ok?'Message copied. Paste it above the picture. ':'')+`For a live tag, type @${CONFIG.linkedin} and pick Attribute Data.`)});
 /* Computers: the message is filled in by the link, and the picture is copied, ready to paste into the chat. */
 const paste=/Mac/.test(navigator.platform)?'Cmd+V':'Ctrl+V';
