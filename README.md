@@ -28,4 +28,4 @@ Put the measurement ID in `GA` at the top of `build.py` and rebuild. Empty means
 The "What did you think?" form saves to `private.feedback` (`db/006_feedback.sql`). Nothing public can read it. A name is only kept when the player ticks that the comment may be quoted.
 
 ## Confirmation emails
-When someone leaves an email in the form, `supabase/functions/contact-receipt` sends them a copy from contactus@attributedata.com through Resend. It needs one secret in Supabase, `RESEND_API_KEY`. Until that is set, entries wait and are sent once it is, for up to 7 days.
+When someone leaves an email in the form, `supabase/functions/contact-receipt` sends them a copy from contactus@attributedata.com through Mailgun or Resend. It needs one secret in Supabase: `MAILGUN_API_KEY` (the DNS is already set up for Mailgun; `MAILGUN_DOMAIN` is optional) or `RESEND_API_KEY`. Until that is set, entries wait and are sent once it is, for up to 7 days.
