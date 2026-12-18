@@ -1,5 +1,5 @@
 # Hold the light
-Year-end game for Attribute Data clients and partners. One static page, no backend, no tracking, no outside requests.
+Year-end game for Attribute Data clients and partners. One static page, with a small public board and Google Analytics.
 
 - Run: `cd fonts && npm i --ignore-scripts`, then `python3 build.py` and open `index.html`
 - Test: `python3 test.py` (plays full rounds in Chrome: scoring, mouse, touch, keyboard, small screens)
@@ -16,7 +16,7 @@ Supabase project `hold-the-light` (Singapore). The page can only call `board`, `
 - Free projects pause after a quiet spell. The game still works; the board says it is out of reach until the project is resumed
 
 ## Counting (Google Analytics)
-Put the measurement ID in `GA` at the top of `build.py` and rebuild. Empty means nothing is counted. Google's script runs in `count.html`, a hidden frame that can't see the game, the links or the form. It only gets what `track()` passes on (`src/track.js`). Never pass names, boat names, contact details or anything typed.
+Put the measurement ID in `GA` at the top of `build.py` and rebuild. Empty means nothing is counted. Google's script runs in `count.html`, a hidden frame that can't see the game, the links or the form. It only gets what `track()` passes on (`src/track.js`). Never pass names, boat names, contact details or anything typed: Google's terms count names and usernames as personal data. `board_log` carries `player_code`, the first 8 characters of `token_hash` in `private.crossings`, so a boat's name can be looked up on our side.
 - Where visits come from: `?s=wa` WhatsApp, `?s=em` Outlook email, `?s=mc` Mailchimp, `?s=sh` shared by a player. Put it before `#to=Name`.
 - Events: game_start, game_finish, game_skip, message_open, board_log, section_view, quiz_answer, card_save, share, follow_click, contact_click, website_click, generate_lead, music_toggle
 

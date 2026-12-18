@@ -355,7 +355,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
     <div><dt>Why there’s no timer</dt><dd>The sun is the clock. It clears the horizon as the crossing ends.</dd></div>
     <div><dt>How the distance is worked out</dt><dd>30 metres a second in the middle of the light, 22 at its edge, 8 outside it. Soup from home adds another 8 for six seconds. The longest possible crossing is 1,338 metres.</dd></div>
     <div><dt>What the music does</dt><dd>It was written for this crossing and lasts exactly as long. The beat drops away for the quiet stretch, and everything sounds under water when the boat leaves the light. The last chord waits for the finish.</dd></div>
-    <div><dt>What we count</dt><dd><!--COUNTNOTE--></dd></div>
+    <div><dt>What we track</dt><dd><!--COUNTNOTE--></dd></div>
     <div><dt>Who made it</dt><dd>The team at Attribute Data, with AI doing much of the building. The studies are linked so anyone can check them. The board stores a boat’s name, its result and whether the message from home was opened. Contact details are only kept when someone sends them.</dd></div>
   </dl>
 </section>
@@ -722,7 +722,7 @@ async function refresh(){const n=++asked;try{const d=await source.read();if(n===
 $('entry').addEventListener('submit',async e=>{e.preventDefault();
   const n=$('who').value.trim().replace(/\s+/g,' ');if(!n){say('A name first.');$('who').focus();return}
   if(!res||$('log1').disabled)return;$('log1').disabled=true;asked++;say('Logging…');
-  try{const d=await source.add(n),me=draw(d);posted=true;track('board_log',{rank:me?me.rank:0,metres:res.metres});store.set('name',n);$('entry').hidden=true;
+  try{const d=await source.add(n),me=draw(d);posted=true;const at={rank:me?me.rank:0,metres:res.metres};code().then(c=>track('board_log',{...at,player_code:c}));store.set('name',n);$('entry').hidden=true;
     say(me?`${me.metres>res.metres?`Best crossing stands at ${num(me.metres)} m. `:''}No. ${me.rank} of ${d.total}.`:'Logged.')}
   catch(x){say(WHY[x.message]||'The board is out of reach right now. The distance is still on the card below.')}
   $('log1').disabled=false});

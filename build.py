@@ -1,4 +1,4 @@
-"""Build the game: inlines fonts so the page makes no outside requests.
+"""Build the game: inlines fonts, music, logo and the counting code.
 
 python3 build.py                      -> index.html and docs/index.html (identical, so either GitHub Pages folder works) and dist/ (preview copy)
 python3 build.py https://your.address -> same, for a different address
@@ -7,7 +7,7 @@ Fonts (both OFL-1.1): cd fonts && npm i --ignore-scripts
 import base64, sys, pathlib
 root = pathlib.Path(__file__).parent
 nm = root / 'fonts/node_modules'
-GA = ''  # Google Analytics measurement ID (G-...). Public by design. Leave empty and nothing is counted.
+GA = 'G-T92ZBPL6FQ'  # Google Analytics measurement ID (G-...). Public by design. Leave empty and nothing is counted.
 site = (sys.argv[1] if len(sys.argv) > 1 else 'https://attributedata.github.io/hold-the-light').rstrip('/')
 
 def face(path, family, weight):
@@ -35,10 +35,11 @@ html = (html.replace('/*FONTS*/', css)
         .replace('<!--LOGO-->', (root / 'brand/logo-path.txt').read_text())
         .replace('/*<!--TRACK-->*/', (root / 'src/track.js').read_text())
         .replace('/*<!--MUSIC-->*/', (root / 'src/music.js').read_text()))
-COUNTED = ('Visits and the main actions, such as finishing, sharing or following, with Google Analytics. It never gets names, boat names or '
-           'anything typed here. It keeps a cookie for 60 days. <button id="noCount">Turn counting off for me</button>')
+COUNTED = ('We use Google Analytics to count visits and the main actions, such as finishing, sharing or following, with a cookie that lasts 60 days. '
+           'Google never gets a boat’s name, contact details or anything typed here. When a boat joins the board, Google gets a code, and we can match that code to the boat’s name. ')
 def counting(page, ga):
-    return page.replace('<!--COUNTNOTE-->', COUNTED if ga else 'Nothing. There are no trackers on this page.').replace("const GA='';", f"const GA='{ga}';")
+    note = COUNTED + '<button id="noCount">Turn this off for me</button>' if ga else COUNTED
+    return page.replace('<!--COUNTNOTE-->', note.strip()).replace("const GA='';", f"const GA='{ga}';")
 PREVIEW = 'https://claude.ai/artifact/EacUeoXg3LxsJ4frnKVwB6'
 for folder, head, url in (('dist', '<link rel="artifact-thumbnail" href="card.jpg">', PREVIEW), ('.', csp + '\n' + og, site + '/'), ('docs', csp + '\n' + og, site + '/')):
     (root / folder).mkdir(exist_ok=True)
