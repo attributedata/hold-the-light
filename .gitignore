@@ -1,0 +1,7 @@
+node_modules/
+shots/
+dist/
+brand/t.png
+brand/view.png
+brand/cmp.png
+__pycache__/

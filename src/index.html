@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hold the light</title>
+<meta name="claude:search" content="A 45-second year-end game about attention. The player steers a painted-eye river boat along a path of sunrise light while messages pop up, then logs a distance on a shared leaderboard, sees which attention experiments were hidden in the crossing, learns what swam past unnoticed, and makes a 2027 card. Bright sunrise over a teal sea. Also: holiday greeting game, high score game, steering game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3c49">
+<meta name="description" content="A 45-second crossing at first light, with thanks from Attribute Data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b3c49'/%3E%3Ccircle cx='16' cy='17' r='8' fill='%23ffc845'/%3E%3Cpath d='M0 18h32v14H0z' fill='%231f8a90'/%3E%3C/svg%3E">
+<!--OG-->
+<style>
+/*FONTS*/
+:root{color-scheme:light;--deep:#0b3c49;--ink:#08252d;--coral:#ff6f52;--sun:#ffc845;--red:#c9252b;--foam:#e3f4f2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Dela Gothic One",Figtree,system-ui,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(27px,6vw,42px)}
+p{margin:0;max-width:62ch}
+a{color:inherit;text-underline-offset:3px}
+button,.btn{font:600 17px/1.2 Figtree,system-ui,sans-serif;min-height:48px;padding:13px 24px;border:0;border-radius:999px;cursor:pointer;background:var(--ink);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px var(--ink)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;user-select:none;-webkit-user-select:none}
+#stage.play{touch-action:none;cursor:ew-resize;min-height:0}
+#stage.end{height:min(62svh,560px);min-height:400px}
+#sea{position:absolute;inset:0;width:100%;height:100%;display:block}
+#intro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:clamp(26px,7vh,72px) 20px clamp(18px,4vh,40px);color:#fff;background:linear-gradient(rgba(8,37,45,.62),rgba(8,37,45,.4) 28%,transparent 46%)}
+#intro h1{font-size:clamp(44px,13vw,92px);line-height:1}
+#intro p{text-wrap:balance;font-size:18px;line-height:1.45;font-weight:500;margin:16px auto 0;max-width:34ch}
+#intro .go{display:flex;flex-direction:column;align-items:center;gap:12px}
+#start{background:var(--sun);color:var(--ink);font:400 21px/1 "Dela Gothic One",sans-serif;min-height:62px;padding:18px 44px}
+#skip{background:rgba(8,37,45,.72);font-weight:600;font-size:16px;min-height:44px;padding:8px 20px}
+#msg{position:absolute;top:max(14px,env(safe-area-inset-top));left:50%;width:min(92%,400px);transform:translateX(-50%);display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;align-items:center;text-align:left;background:#fff;color:var(--ink);border-radius:20px;padding:12px 16px 12px 12px;box-shadow:0 8px 0 rgba(8,37,45,.22);min-height:70px;touch-action:manipulation;animation:drop .22s ease-out}
+#msg i{grid-row:1/3;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:#fff;font:400 20px/1 "Dela Gothic One",sans-serif}
+#msg b{font-size:16px;line-height:1.3}
+#msg span{font-weight:500;font-size:15px;line-height:1.35}
+#msg.read{background:var(--ink);color:#fff}
+#msg.read.home{background:var(--sun);color:var(--ink)}
+@keyframes drop{from{transform:translate(-50%,-110%)}}
+#endhead{position:absolute;left:0;right:0;top:0;padding:clamp(20px,4vh,40px) 20px 0;text-align:center;color:var(--ink)}
+#endhead h2{font-size:clamp(38px,10vw,68px);line-height:1;outline:none}
+#endhead p{margin:10px auto 0;font-weight:600;font-size:18px}
+</style>
+<main>
+<section id="stage" aria-label="Hold the light, a steering game">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <div id="intro">
+    <div class="top">
+      <h1>Hold the light</h1>
+      <p><span id="to">Season’s greetings</span> from the team at Attribute Data. We made a little game about attention. It takes 45 seconds.</p>
+    </div>
+    <div class="go">
+      <button id="start" aria-describedby="keys">Cast off</button>
+      <button id="skip">Open the logbook</button>
+      <span class="sr" id="keys">Arrow keys steer the boat towards the light. Enter opens a message.</span>
+    </div>
+  </div>
+  <button id="msg" hidden><i></i><b></b><span></span></button>
+  <div id="live" class="sr" role="status"></div>
+  <div id="endhead" hidden><h2 id="headline" tabindex="-1"></h2><p id="subline"></p></div>
+</section>
+
+<style>
+.band{padding:clamp(34px,6vw,68px) max(20px,calc(50vw - 460px))}
+.band h2+p{margin-top:14px}
+.small{font-size:15px;line-height:1.5}
+#board{background:var(--deep);color:#fff}
+#board .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
+#board form{margin-top:18px}
+#board label{display:block;font-weight:600;margin-bottom:8px}
+#board .put{display:flex;gap:10px;flex-wrap:wrap}
+#who{flex:1 1 190px;font:600 18px/1.3 Figtree,system-ui,sans-serif;min-height:52px;padding:11px 18px;border:0;border-radius:999px;background:#fff;color:var(--ink)}
+#who::placeholder{color:#5d7379;font-weight:500}
+#log1{background:var(--sun);color:var(--ink);min-height:52px}
+#board .small{color:#c3dfdf;margin-top:12px}
+#bmsg{min-height:1.5em;margin-top:14px;font-weight:600;font-size:18px}
+#board .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+#again{background:#fff;color:var(--ink)}
+#off{background:none;text-decoration:underline;text-underline-offset:4px;padding-inline:10px}
+#rows{list-style:none;margin:0;padding:0;display:grid;gap:6px;align-content:start}
+#rows li{position:relative;display:grid;grid-template-columns:2.1em minmax(0,1fr) auto;gap:0 10px;align-items:center;min-height:46px;padding:6px 16px 6px 12px;border-radius:12px;background:#0f4c5b;overflow:hidden}
+#rows li>*{position:relative}
+#rows li::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:#14606d}
+#rows .n{font:400 18px/1 "Dela Gothic One",sans-serif;text-align:center}
+#rows .who{font-weight:600;overflow-wrap:anywhere;line-height:1.25}
+#rows .m{font-weight:700;font-variant-numeric:tabular-nums}
+#rows li:first-child .n{color:var(--sun)}
+#rows li.me{background:var(--sun);color:var(--ink)}#rows li.me::before{background:#ffd874}#rows li.me .n{color:inherit}
+#rows li.gap{margin-top:12px}
+#rows li.none{display:block;padding:14px 16px;--w:0}
+@media(min-width:800px){#board .cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px}}
+</style>
+<div id="after" hidden>
+<section class="band" id="board">
+  <div class="cols">
+    <div>
+      <h2>The harbour board</h2>
+      <form id="entry">
+        <label for="who">Name on the bow</label>
+        <div class="put"><input id="who" maxlength="22" autocomplete="off" placeholder="Kopi Express"><button id="log1">Log it</button></div>
+        <p class="small">The board is public. Boat names are as welcome as real ones. Cleared on 31 January 2027.</p>
+      </form>
+      <p id="bmsg" role="status"></p>
+      <div class="row"><button id="again">Cross again</button><button id="off" hidden>Remove from the board</button></div>
+    </div>
+    <ol id="rows" aria-label="Longest crossings"></ol>
+  </div>
+</section>
+
+<style>
+#log{background:#fff}
+#log svg{display:block;width:100%;height:210px;margin:26px 0 8px;overflow:visible}
+#log text{font:600 13px Figtree,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+#entries{display:grid;gap:34px;margin-top:30px;grid-template-columns:minmax(0,1fr)}
+#entries article{border-top:4px solid var(--deep);padding-top:12px}
+#entries time{font-weight:700;font-variant-numeric:tabular-nums}
+#entries h3{font-size:21px;line-height:1.2;margin:4px 0 14px}
+#entries .stat{display:grid;gap:8px;margin:0 0 14px}
+#entries .stat div{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;font-weight:600;line-height:1.3}
+#entries .stat u{grid-column:1/3;display:block;height:12px;border-radius:3px;background:#e4ecec;margin-top:3px;overflow:hidden}
+#entries .stat u::before{content:"";display:block;height:100%;width:var(--w);background:var(--c,var(--coral))}
+#entries .big{font:400 34px/1 "Dela Gothic One",sans-serif;margin:0 0 14px}
+#log .small{margin-top:30px}
+@media(min-width:860px){#entries{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}}
+</style>
+<section class="band" id="log">
+  <h2>Ship’s log</h2>
+  <p>Three attention experiments were hidden in the crossing. A fourth is further down.</p>
+  <svg id="chart" role="img" aria-label="The boat’s distance from the light over the crossing"></svg>
+  <div id="entries">
+    <article><time>0:07 to 0:41</time><h3>Five worthless messages</h3><div class="stat" id="sPing"></div>
+      <p>An unopened message still costs attention. In a 2015 experiment, a phone alert hurt performance on a demanding task even when nobody touched the phone. The harm was close to that of taking the call or texting. <a href="https://doi.org/10.1037/xhp0000100" target="_blank" rel="noopener">Stothart and others, 2015</a></p></article>
+    <article><time>0:22 to 0:32</time><h3>Ten quiet seconds</h3><div class="stat" id="sQuiet"></div>
+      <p>No messages here, on purpose. In the 1940s the RAF asked Norman Mackworth why radar operators missed more as a watch wore on. He had people stare at a clock hand for two hours, waiting for it to skip. The longer they watched, the more skips they missed. <a href="https://www.nap.edu/read/2045/chapter/8" target="_blank" rel="noopener">Mackworth, 1948</a></p></article>
+    <article><time id="tHome">Somewhere in between</time><h3>One message from home</h3><p class="big" id="sHome"></p>
+      <p>In 1959 Neville Moray played people a different voice in each ear and had them ignore one. About a third still caught their own name in it. A few signals get through because of who they’re for. <span id="fleet"></span><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8908911/" target="_blank" rel="noopener">Röer and Cowan, 2021</a></p></article>
+  </div>
+  <p class="small">A 45-second game can’t measure anyone’s attention. The studies did, under better conditions.</p>
+</section>
+
+<style>
+#habit{background:var(--coral);color:var(--ink)}
+#habit .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+#habit .do{font-size:clamp(20px,3.6vw,25px);line-height:1.4;font-weight:600}
+#habit .why{margin-top:14px}
+@media(min-width:800px){#habit .cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px}}
+</style>
+<section class="band" id="habit">
+  <div class="cols">
+    <div><h2 id="hName"></h2><p id="hCause"></p></div>
+    <div><p class="do" id="hDo"></p><p class="why" id="hWhy"></p></div>
+  </div>
+</section>
+
+<style>
+#work{background:var(--deep);color:#fff}
+#work ol{list-style:none;margin:30px 0 26px;padding:0;display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
+#work li{border-top:4px solid var(--sun);padding-top:14px}
+#work h3{font-size:20px;line-height:1.25;margin-bottom:8px}
+#copyChecks{background:#fff;color:var(--ink)}
+@media(min-width:800px){#work ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}}
+</style>
+<section class="band" id="work">
+  <h2>Dashboards drift too</h2>
+  <p>A report, a data feed or an AI model fits the world on the day it goes live. Then prices, customers and forms change. When researchers tested machine-learning models on data from four industries, 91% got worse with time. <a href="https://doi.org/10.1038/s41598-022-15245-z" target="_blank" rel="noopener">Vela and others, 2022</a></p>
+  <ol id="checks"></ol>
+  <button id="copyChecks">Copy the three checks</button>
+</section>
+
+<style>
+#biz{background:#fff}
+#biz dl{display:grid;gap:22px 36px;margin:30px 0;grid-template-columns:minmax(0,1fr)}
+#biz dt{font:400 20px/1.2 "Dela Gothic One",sans-serif;border-top:4px solid var(--coral);padding-top:12px;margin-bottom:6px}
+#biz dd{margin:0}
+#biz .close{font-size:clamp(20px,3.6vw,25px);line-height:1.4;font-weight:600}
+#biz .row{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 14px}
+#biz .alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+@media(min-width:800px){#biz dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="band" id="biz">
+  <h2>Every customer has a message from home</h2>
+  <p>Six messages crossed the screen and one was worth opening. Customers live like that all day. Finding the one that matters to them is the work we do at Attribute Data.</p>
+  <dl>
+    <div><dt>Their attention</dt><dd>Where they look, where they pause and where they leave.</dd></div>
+    <div><dt>Their needs</dt><dd>What they came to do, and what got in the way.</dd></div>
+    <div><dt>Their story</dt><dd>Who they are across channels and over time, with their consent.</dd></div>
+  </dl>
+  <p class="close">That’s the start of products and experiences that matter to them. Let’s make one together in 2027.</p>
+  <div class="row"><a class="btn" id="bizWa" target="_blank" rel="noopener">Talk to us on WhatsApp</a><a class="btn alt" id="bizMail">Email us</a></div>
+  <p class="small">+65 9326 7079, contactus@attributedata.com</p>
+</section>
+
+<style>
+#one{background:var(--sun)}
+#one .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:center}
+#one label{display:block;margin:14px 0 10px;font-weight:600}
+#oneIn{width:100%;font:600 18px/1.3 Figtree,system-ui,sans-serif;min-height:54px;padding:12px 18px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink)}
+#oneIn::placeholder{color:#5d7379;font-weight:500}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+#chips button{background:#fff;color:var(--ink);font-size:15px;min-height:44px;padding:9px 16px}
+#acts{display:flex;flex-wrap:wrap;gap:10px}
+#acts>*{flex:1 1 200px}
+#acts .alt{background:#fff;color:var(--ink)}
+#status{min-height:1.6em;margin:12px 0 0;font-weight:600}
+#card{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:18px;transform:rotate(1.5deg);box-shadow:10px 12px 0 rgba(8,37,45,.22)}
+@media(min-width:800px){#one .cols{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:56px}}
+</style>
+<section class="band" id="one">
+  <div class="cols">
+    <div>
+      <h2>One thing for 2027</h2>
+      <label for="oneIn">My attention goes to</label>
+      <input id="oneIn" maxlength="48" autocomplete="off" placeholder="Dinner with no phones">
+      <div id="chips"></div>
+      <div id="acts">
+        <a class="btn" id="li" target="_blank" rel="noopener">Share on LinkedIn</a>
+        <button id="ig">Share on Instagram</button>
+        <a class="btn alt" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <button class="alt" id="share">Save the card</button>
+        <a class="btn alt" id="mail" hidden>Tell us by email</a>
+      </div>
+      <p id="status" role="status"></p>
+    </div>
+    <canvas id="card" width="1080" height="1350" role="img" aria-label="Card for 2027"></canvas>
+  </div>
+</section>
+
+<style>
+#after2{background:var(--deep);color:#fff}
+#quiz{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#quiz button{background:#fff;color:var(--ink)}
+#raft{display:block;width:100%;height:170px;border-radius:18px;margin:22px 0 18px}
+#answer h3{font-size:24px;margin-bottom:10px;outline:none}
+#answer p+p{margin-top:14px}
+</style>
+<section class="band" id="after2">
+  <h2>Something else was out there</h2>
+  <p id="ask">A family of three swam across the bow during the quiet stretch. What were they?</p>
+  <div id="quiz"><button>Dolphins</button><button>Otters</button><button>Ducks</button><button>Never saw them</button></div>
+  <div id="answer" hidden>
+    <canvas id="raft" role="img" aria-label="Three otters swimming"></canvas>
+    <h3 id="verdict" tabindex="-1"></h3>
+    <p>In 1999 Daniel Simons and Christopher Chabris had people count basketball passes in a short film. About half never noticed a person in a gorilla suit walk through the game. <a href="https://www.apa.org/monitor/apr01/blindness" target="_blank" rel="noopener">American Psychological Association</a></p>
+    <p>Paulo Coelho tells the older version in <cite>The Alchemist</cite>. A boy walks through a palace with two drops of oil in a spoon. On the first round he guards the oil and sees nothing. On the second he sees everything, and the oil is gone. The wise man who sent him wanted both: the oil kept, and the palace enjoyed.</p>
+  </div>
+</section>
+
+<style>
+#thanks{background:var(--red);color:#fff}
+#thanks p{margin-top:16px;font-size:20px}
+#making{background:#fff;padding-bottom:10px}
+#making h2{font-size:24px}
+#making dl{display:grid;gap:20px 36px;margin:20px 0 0;grid-template-columns:minmax(0,1fr);font-size:15px;line-height:1.5}
+#making dt{font-weight:700;margin-bottom:2px}
+#making dd{margin:0}
+@media(min-width:640px){#making dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="thanks">
+  <h2>Thank you for 2026</h2>
+  <p>For the projects, the hard questions and the patience.</p>
+  <p>Our wish for 2027: hold the light, and look up <span id="wish">now and then</span>.</p>
+  <p>The team at Attribute Data</p>
+</section>
+<section class="band" id="making">
+  <h2>How the game was made</h2>
+  <dl>
+    <div><dt>Why the boat has eyes</dt><dd>Cargo boats on the Singapore River had eyes painted on the bow. They doubled as load lines, showing when the boat was full. In the game they follow whatever has the boat’s attention. <a href="https://www.roots.gov.sg/Collection-Landing/listing/1193277" target="_blank" rel="noopener">National Heritage Board</a></dd></div>
+    <div><dt>Why there’s no timer</dt><dd>The sun is the clock. It clears the horizon as the crossing ends.</dd></div>
+    <div><dt>How the distance is worked out</dt><dd>30 metres a second in the middle of the light, 22 at its edge, 8 outside it. Soup from home adds another 8 for six seconds. The longest possible crossing is 1,338 metres.</dd></div>
+    <div><dt>Who made it</dt><dd>The team at Attribute Data, with AI doing much of the building. The studies are linked so anyone can check them. There are no trackers on this page. The board stores a boat’s name, its result and whether the message from home was opened.</dd></div>
+  </dl>
+</section>
+
+<style>
+#brand{background:#fff;display:flex;flex-wrap:wrap;gap:22px 40px;align-items:center;justify-content:space-between;padding-block:34px}
+#brand svg{display:block;width:min(236px,70vw);height:auto}
+#brand nav{display:flex;flex-wrap:wrap;gap:4px 26px}
+#brand nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:#242056}
+</style>
+<section class="band" id="brand">
+  <a href="https://attributedata.com" target="_blank" rel="noopener" aria-label="Attribute Data website"><svg viewBox="0 0 295 63" fill="#242056" fill-rule="evenodd" aria-hidden="true"><path id="logoPath" d="<!--LOGO-->"/></svg></a>
+  <nav aria-label="Follow Attribute Data"><a id="liPage" target="_blank" rel="noopener">LinkedIn</a><a id="igPage" target="_blank" rel="noopener">Instagram</a></nav>
+</section>
+</div>
+</main>
+
+<script>
+{
+/* ---------- Settings ---------- */
+const CONFIG={
+  whatsapp:'6593267079',
+  email:'contactus@attributedata.com',
+  url:'',        // public address of the game, filled in by build.py
+  linkedin:'attributedata', linkedinPage:'https://www.linkedin.com/company/6426797',
+  instagram:'attributedatasg',
+  /* Publishable by design: this key can only call the three board functions in db/001_board.sql. */
+  board:'https://qjfxvgbdyhhyfgcblmfe.supabase.co', key:'sb_publishable_nBBM1N9vMxECJrPPYIgU6A_tmVt-7yj'
+};
+
+const $=id=>document.getElementById(id), TAU=Math.PI*2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), mix=(a,b,k)=>a+(b-a)*k, smooth=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
+const num=n=>String(n).replace(/\B(?=(\d{3})+$)/g,','), clock=t=>`0:${String(Math.floor(t)).padStart(2,'0')}`;
+const calmMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const store={get:k=>{try{return localStorage.getItem('htl-'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('htl-'+k,v)}catch{}}};
+
+/*LOGIC-START*/
+const END=46, SCORE_FROM=3, QUIET=[22,32], PING=3.6, TICKS=172, BEST=1338;
+const OTTERS=[23,31];
+const SLOTS=[7,12,17,32.5,37,41.5];
+const NOISE=[
+  {from:'Flash Deal',text:'40% off. Ends in 5 minutes!!',inside:'Ended 4 minutes ago.',ic:'%',col:'#d6336c'},
+  {from:'Office group',text:'47 unread messages',inside:'46 of them say “Noted with thanks”.',ic:'47',col:'#0f7d74'},
+  {from:'Re: Re: Re: Fwd:',text:'Bumping this up your inbox',inside:'The attachment is missing.',ic:'@',col:'#3056c9'},
+  {from:'Calendar',text:'Pre-meeting for Monday’s meeting',inside:'Moved to Tuesday.',ic:'17',col:'#c9252b'},
+  {from:'Screen Time',text:'Your weekly report is ready',inside:'Up 12%. This counts.',ic:'!',col:'#5d4a8a'}
+];
+const HOME={from:'Home',text:'Eaten already?',inside:'Soup’s on the stove. No rush.',ic:'H',col:'#e2683c',home:true};
+
+/* Distance. The database repeats this sum on the raw trace, so the board never takes the page's word for it.
+   errs: distance from the centre of the light every 0.25 s, in hundredths of its half-width. */
+function metres(errs,homeAt){
+  let s=0;errs.forEach((e,i)=>{e=Math.abs(e);s+=e<=100?3000-8*e+(homeAt!==null&&i>=homeAt&&i<homeAt+24?800:0):800});
+  return Math.floor(s/400);
+}
+/* samples: [{t, e}] with e = signed distance in half-widths (|e|<=1 is in the light). events: [{t, home, opened}] */
+function analyse(samples,events){
+  const s=samples.filter(p=>p.t>=SCORE_FROM), share=a=>a.length?a.filter(p=>Math.abs(p.e)>1).length/a.length:0;
+  const held=s.length?Math.round(100*(1-share(s))):0, near=t=>events.some(v=>!v.home&&t>=v.t&&t<v.t+PING);
+  const pingOut=share(s.filter(p=>near(p.t))), restOut=share(s.filter(p=>!near(p.t))), quietOut=share(s.filter(p=>p.t>=QUIET[0]&&p.t<QUIET[1]));
+  const opened=events.filter(v=>!v.home&&v.opened).length, h=events.find(v=>v.home);
+  const type=held>=90?'steady':quietOut>pingOut?'quiet':opened?'pulled':'slow';
+  return {held,pingOut,restOut,quietOut,opened,home:!!(h&&h.opened),homeT:h?h.t:null,type};
+}
+/*LOGIC-END*/
+
+const HABITS={
+  pulled:{name:'Three mail runs a day',cause:'This boat drifted more around messages than in the quiet.',
+    do:'Read messages at three fixed times and leave calls on. iPhones call this Scheduled Summary. On other phones, mute the noisy apps.',
+    why:'In a field experiment with 237 people, those who got their notifications in three daily batches felt more attentive and more in control of their phones than those who got them as usual.',
+    src:'Fitz and others, 2019',href:'https://doi.org/10.1016/j.chb.2019.07.016'},
+  slow:{name:'One line before switching',cause:'No junk was opened, and the messages still moved the boat.',
+    do:'Before leaving a task, write one line: where it stopped, and what comes next.',
+    why:'The first task tends to follow people into the second. Researchers call it attention residue. In their tests, a short note about picking the work up again reduced it.',
+    src:'Leroy and Glomb, 2018',href:'https://doi.org/10.1287/orsc.2017.1184'},
+  quiet:{name:'A break before it’s needed',cause:'This boat drifted more in the quiet than around the messages.',
+    do:'Split long, dull work with a minute of something else. Put the break in the calendar, because nobody notices the moment they need one.',
+    why:'In a lab study of a long, repetitive task, performance slid for most groups. The group that briefly switched away now and then held its level.',
+    src:'Ariga and Lleras, 2011',href:'https://news.illinois.edu/brief-diversions-vastly-improve-focus-researchers-find/'},
+  steady:{name:'One guarded hour a week',cause:'This boat barely left the light.',
+    do:'Book one hour a week for the work that needs all of it, before January fills the calendar.',
+    why:'It’s rarer than it sounds. An app that checked in on 2,250 adults at random moments found their minds were somewhere else 46.9% of the time.',
+    src:'Killingsworth and Gilbert, 2010',href:'https://news.harvard.edu/gazette/story/2010/11/wandering-mind-not-a-happy-mind/'}
+};
+const CHECKS=[
+  ['A number reported every week','Ask two people how it’s counted. Two answers means it has drifted.'],
+  ['An AI tool the team relies on','Check ten recent outputs by hand and write down how many pass. Repeat in April and compare.'],
+  ['A report nobody mentions','Stop sending it for two weeks. If nobody asks, retire it.']
+];
+
+/* ---------- The light's path ---------- */
+let ph=[1.2,4.1];
+const lane=t=>smooth((t-.5)/3)*(.42*Math.sin(t*.62+ph[0])+.25*Math.sin(t*1.2+ph[1]));
+const HALF=.2;
+
+/* ---------- Drawing ---------- */
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const blend=(a,b,k)=>{const x=hex(a),y=hex(b);return'#'+x.map((v,i)=>Math.round(mix(v,y[i],k)).toString(16).padStart(2,'0')).join('')};
+const rnd=n=>{const x=Math.sin(n*127.1+11.7)*43758.5453;return x-Math.floor(x)};
+
+/* s: {t, day 0..1, b boat x, lit 0..1, calm 0..1, look [x,y], hy, by, boat scale, L lane fn} */
+function scene(c,W,H,s){
+  const d=s.day, hy=H*s.hy, by=H*s.by, U=Math.min(W*.5,H*.42), cx=W/2, L=s.L||lane;
+  let g=c.createLinearGradient(0,0,0,hy);
+  g.addColorStop(0,blend('#0e4a5c','#7fd0d6',d));g.addColorStop(.55,blend('#c65a5c','#ffd9a0',d));g.addColorStop(1,blend('#ff7d5c','#ffb35c',d));
+  c.fillStyle=g;c.fillRect(0,0,W,hy+1);
+  /* sun */
+  const sr=U*.27, sy=hy+sr*.35-d*sr*1.5;
+  c.fillStyle=blend('#ff9a6a','#ffd889',d);c.globalAlpha=.35;c.beginPath();c.arc(cx,sy,sr*1.75,0,TAU);c.fill();
+  c.globalAlpha=.5;c.beginPath();c.arc(cx,sy,sr*1.35,0,TAU);c.fill();c.globalAlpha=1;
+  c.fillStyle=blend('#ffd36b','#fff3c4',d);c.beginPath();c.arc(cx,sy,sr,0,TAU);c.fill();
+  /* clouds */
+  c.fillStyle=blend('#e8766a','#fff1dc',d);c.globalAlpha=.75;
+  for(const [x,y,w] of [[-.95,.42,.5],[.82,.3,.62],[-.6,.72,.34],[1.15,.66,.4],[-1.7,.6,.7],[1.9,.45,.8]]){
+    const X=cx+x*U+(calmMotion?0:s.t*U*.004),Y=hy*y,w2=w*U;c.beginPath();c.roundRect(X-w2/2,Y,w2,U*.045,U*.03);c.roundRect(X-w2*.22,Y-U*.04,w2*.5,U*.05,U*.03);c.fill()}
+  c.globalAlpha=1;
+  /* far islands and ships */
+  c.fillStyle=blend('#7d4a5a','#5fa3a6',d);
+  for(const [x,w,h] of [[-1.25,.9,.1],[1.35,1.1,.13],[-2.4,1.3,.16],[2.6,1.4,.12]]){c.beginPath();c.ellipse(cx+x*U,hy+1,w*U/2,h*U,0,Math.PI,TAU);c.fill()}
+  c.fillStyle=blend('#4b3349','#2f7a83',d);
+  for(const [x,k] of [[-.74,1],[.66,.8],[1.75,1.1],[-1.95,.9]]){const X=cx+x*U,q=U*.1*k;
+    c.beginPath();c.moveTo(X-q*1.5,hy-q*.35);c.lineTo(X+q*1.5,hy-q*.35);c.lineTo(X+q*1.3,hy+1);c.lineTo(X-q*1.35,hy+1);c.fill();
+    c.fillRect(X-q*1.2,hy-q*.95,q*.4,q*.62);for(let i=0;i<4;i++)c.fillRect(X-q*.65+i*q*.48,hy-q*(.62+.18*(i%2)),q*.42,q*.5)}
+  /* sea */
+  g=c.createLinearGradient(0,hy,0,H);
+  g.addColorStop(0,blend('#b2555a','#4fb3b4',d));g.addColorStop(.22,blend('#1c5763','#1f8a90',d));g.addColorStop(1,blend('#08303c','#0b5563',d));
+  c.fillStyle=g;c.fillRect(0,hy,W,H-hy);
+  const px=p=>cx+U*L(s.t+2.3*(1-p))*Math.pow(p,1.15), hw=p=>U*(HALF+.1*s.calm)*p+U*.035, Y=p=>hy+(by-hy)*Math.pow(p,1.5);
+  const pMax=Math.pow((H-hy)/(by-hy),1/1.5);
+  /* the path of light */
+  const body=(k,col,a)=>{c.fillStyle=col;c.globalAlpha=a;c.beginPath();const n=44;
+    for(let i=0;i<=n;i++){const p=pMax*i/n;c.lineTo(px(p)-hw(p)*k,Y(p))}for(let i=n;i>=0;i--){const p=pMax*i/n;c.lineTo(px(p)+hw(p)*k,Y(p))}c.fill();c.globalAlpha=1};
+  body(1.12,blend('#ff8a5c','#ffcf70',d),.35);body(.92,blend('#ffb060','#ffe08a',d),.62);
+  /* moving water */
+  const flow=calmMotion?0:s.flow===undefined?s.t*.1:s.flow;
+  for(let i=0;i<110;i++){let p=((i/110+flow)%1)*pMax;const x=cx+(rnd(i)*2-1)*W*.62,y=Y(p),w=U*(.05+.16*rnd(i+9))*(.2+p),h=Math.max(1,U*.011*(.3+p));
+    c.fillStyle=blend('#e7a08e','#d8f3ee',d);c.globalAlpha=.1+.16*p*(1-s.calm*.5);c.beginPath();c.roundRect(x-w/2,y,w,h,h);c.fill()}
+  for(let i=0;i<64;i++){const p=((i/64+flow)%1)*pMax,y=Y(p),q=hw(p),w=q*(.35+.9*rnd(i+50)),x=px(p)+(rnd(i+80)*2-1)*Math.max(0,q-w/2),h=Math.max(1.2,U*.017*(.25+p));
+    c.fillStyle=blend('#ffe0a0','#fffbe6',d);c.globalAlpha=.85;c.beginPath();c.roundRect(x-w/2,y,w,h,h);c.fill()}
+  c.globalAlpha=1;
+  if(s.otters>0&&s.otters<1)for(let i=0;i<3;i++)otter(c,cx+U*(1.2-2.75*s.otters+i*.28),Y(.5)+U*.018*(i%2),U*(.0038-i*.0004),s.t,i);
+  if(s.cue){c.strokeStyle='#fff';c.lineWidth=U*.022;c.lineCap=c.lineJoin='round';
+    for(const q of [-1,1])for(const j of [0,1]){c.globalAlpha=s.cue*(calmMotion?.9:.35+.65*Math.max(0,Math.sin(s.t*5-j*1.1)));
+      const X=cx+U*s.b+q*U*(.31+j*.085),Yc=by-U*.1;c.beginPath();c.moveTo(X,Yc-U*.05);c.lineTo(X+q*U*.045,Yc);c.lineTo(X,Yc+U*.05);c.stroke()}
+    c.globalAlpha=1}
+  if(s.boat)boat(c,cx+U*s.b,by,U*.0042*s.boat,s);
+}
+
+/* One otter, swimming. Origin at the waterline, about 40 units wide. */
+function otter(c,x,y,k,t,i){
+  const dip=calmMotion?0:Math.max(0,Math.sin(t*1.25+i*2.1))*6, P=(f,fn)=>{c.fillStyle=f;c.beginPath();fn();c.fill()};
+  c.save();c.translate(x,y);c.scale(k,k);
+  c.save();c.beginPath();c.rect(-30,-40,90,40);c.clip();c.translate(0,dip);
+  P('#5b3a29',()=>{c.ellipse(19,0,14,7,0,0,TAU);c.moveTo(30,2);c.quadraticCurveTo(42,-6,48,-3);c.quadraticCurveTo(42,0,34,4)});
+  P('#6f4833',()=>{c.ellipse(-6.4,-13,2.4,2.4,0,0,TAU);c.ellipse(6.4,-13,2.4,2.4,0,0,TAU);c.ellipse(0,-7.5,8.8,8.2,0,0,TAU)});
+  P('#d9b48f',()=>c.ellipse(0,-4.2,6,4.4,0,0,TAU));
+  P('#1d120c',()=>{c.ellipse(0,-6.8,2.3,1.6,0,0,TAU);c.ellipse(-3.8,-10,1.3,1.5,0,0,TAU);c.ellipse(3.8,-10,1.3,1.5,0,0,TAU)});
+  P('#fff',()=>{c.ellipse(-4.2,-10.5,.45,.45,0,0,TAU);c.ellipse(3.4,-10.5,.45,.45,0,0,TAU)});
+  c.restore();
+  c.fillStyle='#e3f4f2';c.globalAlpha=.75;for(const [X,w,Y] of [[0,24,0],[22,30,1.5],[44,16,4]]){c.beginPath();c.roundRect(X-w/2,Y,w,1.5,1);c.fill()}
+  c.restore();
+}
+
+/* River lighter seen head-on. Drawn in a 100-wide box, origin at the waterline. */
+function boat(c,x,y,k,s){
+  const dim=1-s.lit, D=(h,n='#0b3c49')=>blend(h,n,dim*.5), bob=calmMotion?0:Math.sin(s.t*2.1)*1.6, tilt=calmMotion?0:Math.sin(s.t*1.6)*.02+clamp(s.vx||0,-1,1)*.1;
+  c.save();c.translate(x,y);
+  c.fillStyle='#062830';c.globalAlpha=.38;c.beginPath();c.ellipse(0,5,62*k,10*k,0,0,TAU);c.fill();c.globalAlpha=1;
+  c.translate(0,bob*k);c.rotate(tilt);c.scale(k,k);
+  const P=(f,fn)=>{c.fillStyle=f;c.beginPath();fn();c.fill()};
+  /* cabin */
+  P(D('#12343b'),()=>c.rect(-25,-76,50,36));
+  P(D('#ffe6a6'),()=>{c.roundRect(-20,-71,17,17,2);c.roundRect(3,-71,17,17,2)});
+  P(D('#f6f1e6'),()=>{c.rect(-28,-78,5,38);c.rect(23,-78,5,38);c.rect(-2.5,-72,5,32)});
+  P(D('#1f7d58'),()=>{c.moveTo(-37,-76);c.quadraticCurveTo(0,-95,37,-76);c.lineTo(37,-71);c.quadraticCurveTo(0,-84,-37,-71)});
+  P(D('#2fa274'),()=>{c.moveTo(-37,-76);c.quadraticCurveTo(0,-95,37,-76);c.lineTo(35,-77.5);c.quadraticCurveTo(0,-92,-35,-77.5)});
+  /* ship's cat */
+  const ear=s.look[1]<-.3?1.6:0;
+  P(D('#f08a3c'),()=>{c.ellipse(17,-91,6.5,7.5,0,0,TAU);c.ellipse(17,-101,6,5.4,0,0,TAU)});
+  P(D('#f08a3c'),()=>{c.moveTo(11.5,-102);c.lineTo(12,-110-ear);c.lineTo(16.5,-105.5);c.moveTo(22.5,-102);c.lineTo(22,-110-ear);c.lineTo(17.5,-105.5)});
+  c.strokeStyle=D('#f08a3c');c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(23,-87);c.quadraticCurveTo(32,-87,31,-95-Math.sin(s.t*3)*2);c.stroke();
+  P(D('#fff3e0'),()=>c.ellipse(17,-88.5,3.4,4.6,0,0,TAU));
+  P('#2a1a10',()=>{c.ellipse(14.8+s.look[0],-101.5+s.look[1],1,1.3,0,0,TAU);c.ellipse(19.2+s.look[0],-101.5+s.look[1],1,1.3,0,0,TAU)});
+  /* string of bulbs */
+  c.strokeStyle=D('#12343b');c.lineWidth=1;c.beginPath();c.moveTo(-36,-73);c.quadraticCurveTo(0,-56,36,-73);c.stroke();
+  for(let i=0;i<7;i++){const u=(i+.5)/7,X=mix(-36,36,u),Yb=-73+17*2*u*(1-u)+1.5;P(i%2?D('#ffc845'):D('#ff6f52'),()=>c.ellipse(X,Yb+1.6,2.1,2.7,0,0,TAU))}
+  /* hull */
+  const hull=()=>{c.moveTo(-50,-47);c.quadraticCurveTo(0,-34,50,-47);c.quadraticCurveTo(49,-14,33,5);c.lineTo(-33,5);c.quadraticCurveTo(-49,-14,-50,-47)};
+  P(D('#d42a2c'),hull);
+  c.save();c.beginPath();hull();c.clip();
+  P(D('#a91d24'),()=>{c.moveTo(14,-60);c.lineTo(60,-60);c.lineTo(60,10);c.lineTo(4,10)});
+  P(D('#1f7d58'),()=>{c.moveTo(-60,-52);c.quadraticCurveTo(0,-34,60,-52);c.lineTo(60,-40);c.quadraticCurveTo(0,-23,-60,-40)});
+  P(D('#fff8ea'),()=>{c.moveTo(-60,-41);c.quadraticCurveTo(0,-24,60,-41);c.lineTo(60,-37.5);c.quadraticCurveTo(0,-20.5,-60,-37.5)});
+  P(D('#12262b'),()=>c.rect(-60,-4,120,14));
+  P(D('#fff8ea'),()=>c.rect(-60,-6,120,2));c.restore();
+  if(s.name){c.fillStyle=D('#fff8ea');c.textAlign='center';c.textBaseline='middle';let z=8;do{c.font=`700 ${z}px Figtree,sans-serif`;z-=.5}while(c.measureText(s.name).width>60&&z>3);c.fillText(s.name,0,1.2);c.textBaseline='alphabetic'}
+  P(D('#12343b'),()=>{c.moveTo(-53,-50);c.quadraticCurveTo(0,-36,53,-50);c.lineTo(53,-45);c.quadraticCurveTo(0,-31,-53,-45)});
+  P(D('#8f151c'),()=>c.roundRect(-3,-40,6,36,2));
+  /* tyres */
+  for(const X of [-51,51]){P('#12262b',()=>c.ellipse(X,-27,5,9,0,0,TAU));P(D('#4b666c'),()=>c.ellipse(X,-27,2,5,0,0,TAU))}
+  /* painted eyes */
+  const blink=!calmMotion&&(s.t%4.3)<.13?.12:1;
+  for(const X of [-22,22]){
+    P(D('#12262b'),()=>c.ellipse(X,-17,13.4,11.6*blink+1,0,0,TAU));P(dim>.5?D('#ffffff'):'#fff',()=>c.ellipse(X,-17,11.8,10*blink,0,0,TAU));
+    if(blink===1){P('#0a1a1e',()=>c.arc(X+s.look[0]*4.6,-17+s.look[1]*3.8,5.8,0,TAU));P('#fff',()=>c.arc(X+s.look[0]*4.6-1.9,-17+s.look[1]*3.8-2.1,1.7,0,TAU))}
+  }
+  c.restore();
+  c.fillStyle='#fff';c.globalAlpha=.7;
+  for(const [X,w] of [[-40,22],[38,24],[0,50]]){c.beginPath();c.roundRect(x+(X-w/2)*k,y+(5+Math.abs(X)*.04)*k,w*k,2.4*k,2);c.fill()}
+  c.globalAlpha=1;
+}
+
+
+/* ---------- Stage loop ---------- */
+const stage=$('stage'),cv=$('sea'),cx2=cv.getContext('2d');
+let W=0,H=0,mode='intro',t=0,last=0,res=null,name='';
+let b=0,target=0,push=0,lit=1,calm=0,look=[0,0],vx=0,steer=null,keys={},samples=[],errs=[],homeAt=null,events=[],msg=null,readTo=0,nextS=0,flow=0,steered=0,cue=0;
+const fit=()=>{const r=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*r;cv.height=H*r;cx2.setTransform(r,0,0,r,0,0);paint()};
+function view(){
+  if(mode==='play')return{t,day:t/END,hy:.36,by:.76,boat:1,b:b+push,flow,cue,otters:(t-OTTERS[0])/(OTTERS[1]-OTTERS[0])};
+  if(mode==='end')return{t,day:1,hy:.56,by:.86,boat:1.05,b:0,L:()=>0,name};
+  const by=clamp(($('intro').querySelector('.go').offsetTop-26)/H,.45,.8);
+  return{t,day:.22,hy:by-.2,by,boat:H>600?1.45:1.1,b:0,L:u=>.12*Math.sin(u*.5)};
+}
+function paint(){if(W)scene(cx2,W,H,{lit,calm,look,vx,...view()})}
+
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(!document.hidden){
+    if(mode==='play')play(dt);else{t+=dt;lit=1;vx=0;const a=mode==='intro'?[Math.sin(t*.7)*.7,.1]:[0,-.15];look=look.map((v,i)=>mix(v,a[i],.08))}
+    if(mode!=='end'||stage.getBoundingClientRect().bottom>0)paint();
+  }
+  requestAnimationFrame(frame);
+}
+function play(dt){
+  t+=dt;
+  const L=lane(t), k=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
+  if(k){target+=k*1.25*dt;steered+=1.25*dt}
+  else if(!steer&&t>2)target+=(b>=L?1:-1)*.16*dt;
+  target=clamp(target,-.85,.85);
+  const was=b+push;b+=(target-b)*(1-Math.exp(-dt*9));push=clamp(push*Math.exp(-dt*1.5),-.85-b,.85-b);
+  vx=mix(vx,((b+push)-was)/Math.max(dt,.001),.2);
+  calm=mix(calm,t<calmUntil?1:0,.06);
+  const e=(b+push-L)/(HALF+.1*calm), inL=Math.abs(e)<=1;
+  lit=mix(lit,inL?1:0,.14);
+  flow+=dt*(inL?.17-.04*Math.abs(e)+.05*calm:.05);
+  cue=mix(cue,steered<.3&&t>.4?1:0,.08);
+  if(t>=nextS){samples.push({t,e});nextS=t+.05}
+  while(errs.length<TICKS&&t>=SCORE_FROM+errs.length*.25)errs.push(clamp(Math.round(e*100),-1000,1000));
+  const aim=msg?[clamp(-b*.6,-.6,.6),-1]:[clamp((L-b)*2.6,-1,1),.15];look=look.map((v,i)=>mix(v,aim[i],.16));
+  const due=plan.find(m=>!m.seen&&t>=m.t);if(due){due.seen=true;show(due)}
+  if(msg&&t>(msg.opened?readTo:msg.t+PING))hide();
+  if(t>=END)finish();
+}
+
+/* ---------- Messages ---------- */
+let plan=[],calmUntil=0;
+function show(m){msg=m;const el=$('msg');el.className='';el.children[0].textContent=m.ic;el.children[0].style.background=m.col;el.children[1].textContent=m.from;el.children[2].textContent=m.text;
+  el.hidden=false;$('live').textContent=`${m.from}: ${m.text}`;try{navigator.vibrate&&navigator.vibrate(25)}catch{}}
+function hide(){msg=null;$('msg').hidden=true}
+function open(){
+  if(!msg||msg.opened||mode!=='play')return;msg.opened=true;readTo=t+2.4;
+  $('msg').className='read'+(msg.home?' home':'');$('msg').children[2].textContent=$('live').textContent=msg.inside;
+  if(msg.home){calmUntil=t+6;homeAt=clamp(Math.floor((t-SCORE_FROM)/.25),0,TICKS-1)}
+  else push+=(b>=lane(t)?1:-1)*.55;
+}
+$('msg').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();open()});
+$('msg').addEventListener('click',open);
+
+/* ---------- Steering ---------- */
+const toX=e=>(e.clientX-stage.getBoundingClientRect().left-W/2)/Math.min(W*.5,H*.42);
+const aimAt=x=>{x=clamp(x,-.85,.85);steered+=Math.abs(x-target);target=x};
+stage.addEventListener('pointerdown',e=>{if(mode!=='play'||e.target.closest('button'))return;
+  if(e.pointerType==='mouse'){aimAt(toX(e));steer={mouse:true};return}
+  steer={id:e.pointerId,x:toX(e),from:target};try{stage.setPointerCapture(e.pointerId)}catch{}});
+stage.addEventListener('pointermove',e=>{if(mode!=='play')return;
+  if(e.pointerType==='mouse'){steer={mouse:true};aimAt(toX(e))}
+  else if(steer&&steer.id===e.pointerId)aimAt(steer.from+(toX(e)-steer.x)*1.25)});
+for(const n of['pointerup','pointercancel'])stage.addEventListener(n,e=>{if(steer&&steer.id===e.pointerId)steer=null});
+stage.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')steer=null});
+addEventListener('keydown',e=>{if(mode!=='play')return;const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(['ArrowLeft','ArrowRight','a','d'].includes(k)){keys[k]=true;steer=null;e.preventDefault()}
+  if((k==='Enter'||k===' ')&&!e.repeat){e.preventDefault();open()}});
+addEventListener('keyup',e=>{delete keys[e.key.length===1?e.key.toLowerCase():e.key]});
+addEventListener('blur',()=>{keys={}});
+
+/* ---------- Flow ---------- */
+function begin(){
+  ph=[Math.random()*TAU,Math.random()*TAU];
+  const noise=[...NOISE].sort(()=>Math.random()-.5), at=2+Math.floor(Math.random()*3);
+  plan=SLOTS.map((s,i)=>({...(i===at?HOME:noise[i<at?i:i-1]),t:s,opened:false,seen:false}));
+  events=plan;samples=[];errs=[];homeAt=null;t=0;b=target=push=0;calm=0;calmUntil=0;nextS=0;lit=1;steer=null;keys={};flow=steered=cue=0;hide();
+  mode='play';stage.className='play';$('intro').hidden=true;$('after').hidden=true;$('endhead').hidden=true;
+  document.body.style.overflow='hidden';scrollTo(0,0);document.activeElement&&document.activeElement.blur();fit();
+}
+function finish(){res={...analyse(samples,events),metres:metres(errs,homeAt)};end()}
+const pct=x=>Math.round(x*100), bar=(l,v)=>`<div><span>${l}</span><span>${pct(v)}%</span><u style="--w:${pct(v)}%"></u></div>`;
+function end(){
+  hide();mode='end';t=0;b=push=0;lit=1;calm=0;stage.className='end';
+  $('intro').hidden=true;document.body.style.overflow='';$('endhead').hidden=false;$('after').hidden=false;
+  const h=HABITS[res?res.type:'pulled'];
+  $('headline').textContent=res?`${num(res.metres)} metres`:'The logbook';
+  $('subline').textContent=res?`${res.held}% of the crossing in the light`:'';
+  $('entry').hidden=!res;$('chart').style.display=res?'':'none';$('again').textContent=res?'Cross again':'Cast off';
+  $('sPing').innerHTML=res?bar('Off the light, messages showing',res.pingOut)+bar('Off the light, rest of the crossing',res.restOut):'';
+  $('sQuiet').innerHTML=res?bar('Off the light, quiet stretch',res.quietOut):'';
+  $('sHome').textContent=res?(res.home?'Opened':'Left unread'):'';
+  $('tHome').textContent=res&&res.homeT!==null?clock(res.homeT):'After 0:17';
+  $('hName').textContent=h.name;$('hCause').textContent=res?h.cause:'';$('hDo').textContent=h.do;$('hWhy').textContent=h.why+' ';
+  const l=document.createElement('a');l.href=h.href;l.target='_blank';l.rel='noopener';l.textContent=h.src;$('hWhy').append(l);
+  rafting=false;$('wish').textContent='now and then';$('quiz').hidden=false;$('answer').hidden=true;$('ask').textContent='A family of three swam across the bow during the quiet stretch.'+(res?' What were they?':'');if(!res)reveal();
+  posted=false;say('');fit();chart();sync();refresh();scrollTo(0,0);$('headline').focus({preventScroll:true});
+}
+$('start').addEventListener('click',begin);$('again').addEventListener('click',begin);
+$('skip').addEventListener('click',()=>{res=null;end()});
+
+/* ---------- Chart ---------- */
+function chart(){
+  if(!res)return;const el=$('chart'),w=el.clientWidth,h=210;if(!w)return;
+  const X=v=>(v-SCORE_FROM)/(END-SCORE_FROM)*w, mid=112, k=26, Y=e=>mid-clamp(e,-3,3)*k;
+  const s=samples.filter(p=>p.t>=SCORE_FROM);
+  const line=s.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.e).toFixed(1)).join('');
+  let out='',run=[];const flush=()=>{if(run.length>1)out+='M'+run.map(p=>X(p.t).toFixed(1)+' '+Y(p.e).toFixed(1)).join('L');run=[]};
+  for(const p of s){if(Math.abs(p.e)>1)run.push(p);else flush()}flush();
+  const dots=events.map(v=>{const x=X(v.t);return`<line x1="${x}" x2="${x}" y1="28" y2="190" stroke="#08252d" stroke-opacity=".25"/>`+
+    (v.home?`<circle cx="${x}" cy="28" r="8" fill="${v.opened?'#e2683c':'#fff'}" stroke="#e2683c" stroke-width="3"/><text x="${x}" y="13" text-anchor="middle">Home</text>`:
+    `<circle cx="${x}" cy="28" r="6" fill="${v.opened?'#c9252b':'#fff'}" stroke="${v.opened?'#c9252b':'#08252d'}" stroke-width="2"/>`+(v.opened?`<text x="${x}" y="13" text-anchor="middle">Opened</text>`:''))}).join('');
+  el.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  el.innerHTML=`<rect x="0" y="${mid-k}" width="${w}" height="${2*k}" rx="6" fill="#ffc845" fill-opacity=".6"/>${dots}
+   <path d="${line}" fill="none" stroke="#0b3c49" stroke-width="2.5" stroke-linejoin="round"/><path d="${out}" fill="none" stroke="#c9252b" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+   <text x="8" y="${mid+k-8}">In the light</text><text x="${X((QUIET[0]+QUIET[1])/2)}" y="206" text-anchor="middle">Quiet stretch</text><text x="0" y="206">Start</text><text x="${w}" y="206" text-anchor="end">Finish</text>`;
+}
+
+/* ---------- The board ---------- */
+let posted=false, data=null;
+const token=(()=>{let v=store.get('boat');if(!/^[0-9a-f-]{36}$/.test(v||'')){v=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));store.set('boat',v)}return v})();
+const say=m=>{$('bmsg').textContent=m};
+const rpc=async(fn,args)=>{
+  const r=await fetch(`${CONFIG.board}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:CONFIG.key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout?AbortSignal.timeout(9000):undefined});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.message||'offline');return j;
+};
+const live={read:()=>rpc('board',{p_token:token}),
+  add:n=>rpc('log_crossing',{p_token:token,p_name:n,p_errs:errs,p_home_at:homeAt}),
+  remove:()=>rpc('remove_crossing',{p_token:token})};
+/* Inside Claude the page can't reach the database, so the preview keeps a small board of its own. */
+const preview={db:()=>window.claude.use('db').then(d=>{if(!d)throw Error('offline');return d}),
+  async read(){const s=await(await this.db()).collection('board').orderBy('metres','desc').limit(200).get();
+    const all=s.docs.map((d,i)=>({rank:i+1,name:String(d.data().name),metres:+d.data().metres||0,home:!!d.data().home,me:d.id===token}));
+    return{open:true,total:all.length,home:all.length?Math.round(100*all.filter(r=>r.home).length/all.length):null,rows:all.filter(r=>r.rank<=10||r.me)}},
+  async add(n){const d=(await this.db()).doc('board/'+token),o=await d.get(),p=o.exists?o.data():null;
+    await d.set(p&&p.metres>=res.metres?{...p,name:n}:{name:n,metres:res.metres,home:res.home});return this.read()},
+  async remove(){await(await this.db()).doc('board/'+token).delete();return this.read()}};
+const source=window.claude?.use?preview:live;
+function draw(d){
+  data=d;const ol=$('rows');ol.replaceChildren();
+  if(!d.rows.length){const li=document.createElement('li');li.className='none';li.textContent=d.open===false?'The board closed on 31 January 2027.':'No crossings logged yet. First place is open.';ol.append(li)}
+  d.rows.forEach((r,i)=>{const li=document.createElement('li');li.style.setProperty('--w',clamp(r.metres/BEST*100,0,100)+'%');
+    li.className=(r.me?'me ':'')+(i&&r.rank>d.rows[i-1].rank+1?'gap':'');
+    for(const [c,v] of[['n',r.rank],['who',r.name],['m',num(r.metres)+' m']]){const e=document.createElement('span');e.className=c;e.textContent=v;li.append(e)}ol.append(li)});
+  const me=d.rows.find(r=>r.me);$('off').hidden=!me;
+  if(me){name=me.name;if(!$('who').value)$('who').value=me.name}
+  if(d.open===false)$('entry').hidden=true;
+  $('fleet').textContent=d.total>=10&&d.home!==null?`On the board, ${d.home}% opened it. `:'';
+  sync();return me;
+}
+const WHY={name:'That name won’t fit on the bow. Try another, up to 22 characters, without links or numbers to call.',busy:'The harbour is full for a moment. Try again in a minute.',crossing:'That crossing couldn’t be checked, so it isn’t on the board.',closed:'The board closed on 31 January 2027.'};
+/* asked: a slow read must not overwrite a newer answer. */
+let asked=0;
+async function refresh(){const n=++asked;try{const d=await source.read();if(n===asked)draw(d)}catch{if(!data&&n===asked){const li=document.createElement('li');li.className='none';li.textContent='The board is out of reach right now.';$('rows').replaceChildren(li)}}}
+$('entry').addEventListener('submit',async e=>{e.preventDefault();
+  const n=$('who').value.trim().replace(/\s+/g,' ');if(!n){say('A name first.');$('who').focus();return}
+  if(!res||$('log1').disabled)return;$('log1').disabled=true;asked++;say('Logging…');
+  try{const d=await source.add(n),me=draw(d);posted=true;store.set('name',n);$('entry').hidden=true;
+    say(me?`${me.metres>res.metres?`Best crossing stands at ${num(me.metres)} m. `:''}No. ${me.rank} of ${d.total}.`:'Logged.')}
+  catch(x){say(WHY[x.message]||'The board is out of reach right now. The distance is still on the card below.')}
+  $('log1').disabled=false});
+$('off').addEventListener('click',async()=>{asked++;try{draw(await source.remove());name='';$('who').value='';say('Removed.');$('entry').hidden=!res;sync()}catch{say('The board is out of reach right now. Try again in a minute.')}});
+$('who').value=store.get('name')||'';
+$('who').addEventListener('input',()=>{name=$('who').value.trim();sync()});
+
+/* ---------- The fourth experiment ---------- */
+function raft(now){
+  const el=$('raft'),w=el.clientWidth,h=170;if(!w)return;
+  const q=Math.min(devicePixelRatio||1,2),c=el.getContext('2d');if(el.width!==w*q){el.width=w*q;el.height=h*q}
+  c.setTransform(q,0,0,q,0,0);const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#4fb3b4');g.addColorStop(1,'#0f6a74');c.fillStyle=g;c.fillRect(0,0,w,h);
+  const T=calmMotion?1:now/1000;c.fillStyle='#d8f3ee';c.globalAlpha=.3;
+  for(let i=0;i<26;i++){const x=((rnd(i)*w+T*9)%(w+60))-30,y=14+rnd(i+30)*(h-28);c.beginPath();c.roundRect(x,y,18+rnd(i+60)*36,2.5,2);c.fill()}
+  c.globalAlpha=1;const k=clamp(w/200,1.7,3.2),m=w/2-k*62;
+  for(let i=0;i<3;i++)otter(c,m+i*k*53,[92,112,100][i],k*(1-i*.08),T,i);
+}
+let rafting=false;
+const swim=n=>{if(!rafting)return;raft(n);if(!calmMotion)requestAnimationFrame(swim)};
+function reveal(said){
+  $('quiz').hidden=true;$('answer').hidden=false;
+  $('verdict').textContent=said==='Otters'?'Otters, correct.':said==='Never saw them'||!said?'Three otters, at 0:23.':`Not ${said.toLowerCase()}. Otters.`;
+  $('wish').textContent='for the otters';rafting=true;swim(performance.now());if(said)$('verdict').focus({preventScroll:true});
+}
+for(const q of $('quiz').children)q.addEventListener('click',()=>reveal(q.textContent));
+
+/* ---------- Work checks ---------- */
+for(const [h,p] of CHECKS){const li=document.createElement('li'),a=document.createElement('h3'),q=document.createElement('p');a.textContent=h;q.textContent=p;li.append(a,q);$('checks').append(li)}
+async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch{
+  const a=document.createElement('textarea');a.value=text;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}}
+$('copyChecks').addEventListener('click',async e=>{const b0=e.currentTarget,ok=await copy('Drift check, first week of January\n\n'+CHECKS.map(([h,p],i)=>`${i+1}. ${h}\n${p}`).join('\n\n')+'\n\nFrom Attribute Data');
+  b0.textContent=ok?'Copied':'Copying is blocked here';setTimeout(()=>{b0.textContent='Copy the three checks'},2200)});
+
+/* ---------- Card ---------- */
+const DEF='Dinner with no phones', inp=$('oneIn'), val=()=>inp.value.trim().replace(/\s+/g,' ')||DEF;
+for(const s of ['The people at home','One deep hour a day','Fewer, better projects','Proper sleep']){const q=document.createElement('button');q.type='button';q.textContent=s;q.addEventListener('click',()=>{inp.value=s;sync()});$('chips').append(q)}
+const LOGO=new Path2D($('logoPath').getAttribute('d'));
+function card(){
+  const el=$('card'),c=el.getContext('2d'),w=1080,h=1350,D='"Dela Gothic One",Figtree,sans-serif';
+  scene(c,w,h,{t:2,day:1,hy:.54,by:.79,boat:1.05,b:0,lit:1,calm:0,look:[0,-.1],L:()=>0,name});
+  c.fillStyle='#08252d';c.textAlign='center';c.textBaseline='alphabetic';
+  c.font='600 40px Figtree,sans-serif';c.fillText('In 2027, my attention goes to',w/2,118);
+  let size=104,lines;
+  for(;;size-=4){c.font=`400 ${size}px ${D}`;lines=[];let cur='';
+    for(const wd of val().split(' ')){const n=cur?cur+' '+wd:wd;if(c.measureText(n).width>930&&cur){lines.push(cur);cur=wd}else cur=n}lines.push(cur);
+    if((lines.length*size<=340&&lines.every(l=>c.measureText(l).width<=930))||size<=44)break}
+  lines.forEach((l,i)=>c.fillText(l,w/2,150+size+i*size*1.12,960));
+  c.fillStyle='#fff';c.fillRect(0,h-168,w,168);
+  c.save();c.translate(52,h-120);c.scale(1.22,1.22);c.fillStyle='#242056';c.fill(LOGO,'evenodd');c.restore();
+  c.textAlign='right';c.fillStyle='#08252d';c.font='700 31px Figtree,sans-serif';
+  c.fillText(res?(name?name+', ':'')+num(res.metres)+' m at first light':'Hold the light',w-52,h-104,560);
+  c.font='500 27px Figtree,sans-serif';c.fillText('@'+CONFIG.instagram,w-52,h-66);
+  if(CONFIG.url&&!CONFIG.url.includes('claude.ai'))c.fillText(CONFIG.url.replace(/^https?:\/\/|\/$/g,''),w-52,h-30);
+}
+const place=()=>{const me=posted&&data&&data.rows.find(r=>r.me);return me&&res&&data.total>4&&me.metres===res.metres?`, no. ${me.rank} of ${data.total} on the board`:''};
+const words=()=>`In 2027, my attention goes to: ${val()}.`+(res?`\n\n${num(res.metres)} metres in Hold the light${place()}.`:'');
+const link=()=>CONFIG.url?`\n\n${CONFIG.url}`:'';
+const caption=net=>`${words()}\n\nA 45-second crossing by @${CONFIG[net]}.${link()}`;
+const NAME='my-2027-card.jpg';
+let file=null,redo=0;
+/* The picture is made ahead of the tap, because phones only open the share sheet straight from a tap. */
+let made='';
+function ready(){const now=[val(),name,res&&res.metres,document.fonts?.status].join('|');if(now===made)return;made=now;file=null;clearTimeout(redo);redo=setTimeout(()=>$('card').toBlob(b=>{if(b)file=new File([b],NAME,{type:'image/jpeg'})},'image/jpeg',.9),150)}
+function sync(){
+  card();ready();
+  const num=CONFIG.whatsapp.replace(/\D/g,'');
+  $('wa').href='https://wa.me/'+num+'?text='+encodeURIComponent(words()+(num?'':link()));
+  $('wa').textContent=num?'Tell us on WhatsApp':'Send on WhatsApp';
+  $('li').href=CONFIG.url?'https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(CONFIG.url):'https://www.linkedin.com/feed/';
+  if(CONFIG.email){$('mail').hidden=false;$('mail').href=`mailto:${CONFIG.email}?subject=${encodeURIComponent('One thing for 2027')}&body=${encodeURIComponent(words())}`}
+}
+const HELLO='Hello Attribute Data, we played Hold the light and would like to talk about our customers.';
+$('bizWa').href=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(HELLO)}`;$('bizMail').href=`mailto:${CONFIG.email}?subject=${encodeURIComponent('After Hold the light')}&body=${encodeURIComponent(HELLO)}`;
+$('liPage').href=CONFIG.linkedinPage;$('igPage').href=`https://www.instagram.com/${CONFIG.instagram}/`;
+inp.addEventListener('input',sync);
+let saver=null;Promise.resolve(window.claude?.use?.('downloads')).then(d=>{saver=d||null}).catch(()=>{});
+const tell=m=>{$('status').textContent=m};
+const phone=()=>file&&navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[file]});
+async function save(){
+  const blob=file||await new Promise(r=>$('card').toBlob(r,'image/jpeg',.9));
+  if(saver){await saver.save({filename:NAME,data:blob});return}
+  if(window.claude)throw 0;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=NAME;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+/* Neither app lets a website fill in the post, so the caption goes to the clipboard, tag included. */
+async function sheet(after){
+  try{await navigator.share({files:[file]});tell(after)}catch(e){if(e.name!=='AbortError')throw e;tell('')}
+}
+$('li').addEventListener('click',async e=>{
+  const copied=copy(caption('linkedin')), tag=`For a live tag, type @${CONFIG.linkedin} and pick Attribute Data.`;
+  if(phone()){e.preventDefault();tell(`Pick LinkedIn, then paste the caption. ${tag}`);
+    try{await sheet(`Caption copied, ready to paste. ${tag}`);return}catch{open_($('li').href)}}
+  tell((await copied?'Caption copied. Paste it into the post. ':'')+tag);
+});
+const open_=u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.click()};
+$('ig').addEventListener('click',async()=>{
+  const copied=copy(caption('instagram'));
+  if(phone()){tell('Pick Instagram, then paste the caption. The tag is in it.');
+    try{await sheet('Caption copied, tag included.');return}catch{}}
+  try{await save();tell(await copied?'Card saved and caption copied, tag included. Both are ready for Instagram.':`Card saved. The tag is @${CONFIG.instagram}.`)}
+  catch{tell(`Couldn't save the card here. A screenshot works too. The tag is @${CONFIG.instagram}.`)}
+});
+$('share').addEventListener('click',async()=>{try{await save();tell('Card saved.')}catch{tell("Couldn't save it here. A screenshot works too.")}});
+
+/* ---------- Greeting by name: add #to=Mei+Ling to the link ---------- */
+{const m=/^#to=(.+)$/.exec(location.hash);if(m){let n='';try{n=decodeURIComponent(m[1].replace(/\+/g,' '))}catch{}
+  n=n.replace(/[^\p{L}\p{M} .'’-]/gu,'').trim().slice(0,30);if(n)$('to').textContent=`${n}, season’s greetings`}}
+
+window.claude?.hot?.snapshot?.(()=>({one:inp.value,who:$('who').value}));
+const boot=d=>{if(d){if(d.one)inp.value=d.one;if(d.who)$('who').value=d.who}sync()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+const ro=new ResizeObserver(()=>{fit();chart()});ro.observe(stage);
+document.fonts&&document.fonts.ready.then(sync);
+window.holdTheLight={get:()=>({mode,t,b,L:lane(t),msg,res,plan,errs,homeAt,token}),lane,scene,metres};
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

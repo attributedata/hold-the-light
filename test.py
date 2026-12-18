@@ -1,0 +1,150 @@
+"""Plays the game in a real browser and checks scoring, flow and layout."""
+import asyncio, json, pathlib, re, sys
+from playwright.async_api import async_playwright
+root = pathlib.Path(__file__).parent
+URL = (root / 'docs/index.html').as_uri()
+src_ = (root / 'src/index.html').read_text()
+API = re.search(r"board:'([^']+)'", src_)[1] + '/rest/v1/rpc/'; KEY = re.search(r"key:'([^']+)'", src_)[1]
+SHOT = root / 'shots'; SHOT.mkdir(exist_ok=True)
+
+LOGIC = """
+const mk=(f)=>{const a=[];for(let t=0;t<46;t+=.05)a.push({t,e:f(t)});return a};
+const ev=(o={})=>SLOTS.map((t,i)=>({t,home:i===3,opened:!!o[i]}));
+const ok=(n,c)=>{if(!c)throw Error('FAILED '+n);R.push(n)};
+const R=[];let r;
+r=analyse(mk(()=>0),ev({3:1}));ok('perfect run is steady',r.held===100&&r.type==='steady'&&r.home&&r.opened===0);
+r=analyse(mk(()=>2),ev());ok('never in light is 0%',r.held===0);
+r=analyse(mk(t=>t>23&&t<31?2:0),ev());ok('quiet drift',r.type==='quiet'&&r.quietOut>.7);
+const ping=t=>SLOTS.some((s,i)=>i!==3&&t>s+.5&&t<s+2.5)?-2:0;
+r=analyse(mk(ping),ev({0:1}));ok('pulled when junk opened',r.type==='pulled'&&r.opened===1&&r.pingOut>r.restOut);
+r=analyse(mk(ping),ev());ok('slow when nothing opened',r.type==='slow'&&!r.home);
+ok('best distance is the stated maximum',metres(Array(172).fill(0),0)===BEST);
+ok('worst distance',metres(Array(172).fill(500),null)===344);
+ok('edge of light',metres(Array(172).fill(-100),null)===946);
+return R;
+"""
+
+async def play(page, skill, opens, label, touch=False):
+    """skill: 0..1 how closely to follow the light. opens: function name of which messages to open."""
+    await page.click('#start')
+    box = await page.locator('#stage').bounding_box()
+    U = min(box['width'] * .5, box['height'] * .42); shots = {9, 27, 34}
+    while True:
+        s = await page.evaluate('(()=>{const g=holdTheLight.get();return{mode:g.mode,t:g.t,L:g.L,msg:g.msg&&{home:!!g.msg.home,t:g.msg.t}}})()')
+        if s['mode'] != 'play': break
+        for k in list(shots):
+            if s['t'] > k and label:
+                shots.discard(k); await page.screenshot(path=SHOT / f'{label}-{k}.png')
+        if s['msg'] and s['t'] > s['msg']['t'] + .6 and opens(s['msg']['home']):
+            await page.dispatch_event('#msg', 'pointerdown')
+        x = box['x'] + box['width'] / 2 + U * s['L'] * skill
+        await page.mouse.move(x, box['y'] + box['height'] * .8)
+        await asyncio.sleep(.03)
+    return await page.evaluate('(()=>{return holdTheLight.get().res})()')
+
+async def until(q, ok, old=None):
+    for _ in range(80):
+        await asyncio.sleep(.15); m = await q.inner_text('#bmsg')
+        if ok(m): return
+    raise TimeoutError(m)
+
+async def board(q, names):
+    """Logs a crossing on the real board, checks the server agrees with the page, then removes it."""
+    out = []
+    for n in names:
+        await q.fill('#who', n); await q.click('#log1')
+        await until(q, lambda m: m not in ('Logging…', ''), old if out else None); await asyncio.sleep(.2); old = await q.inner_text('#bmsg')
+        out.append((n, await q.inner_text('#bmsg')))
+        if await q.evaluate("document.getElementById('entry').hidden"): break
+    mine = await q.evaluate("(()=>{const m=document.querySelector('#rows .me');return m&&[m.innerText.replace(/\\n/g,' | '),holdTheLight.get().res.metres]})()")
+    return out, mine
+
+async def unlog(q):
+    await q.click('#off'); await until(q, lambda m: m == 'Removed.')
+    return await q.inner_text('#bmsg'), await q.evaluate("document.querySelectorAll('#rows .me').length")
+
+async def main():
+    src = (root / 'src/index.html').read_text()
+    logic = re.search(r'/\*LOGIC-START\*/(.*?)/\*LOGIC-END\*/', src, re.S)[1]
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'], proxy={'server': __import__('os').environ['HTTPS_PROXY']} if __import__('os').environ.get('HTTPS_PROXY') else None)
+        pg = await b.new_page(); print(await pg.evaluate('()=>{' + logic + LOGIC + '}'))
+        errs, reqs = [], []
+        boats = []
+        async def newpage(w, h, frag='', **kw):
+            c = await b.new_context(viewport={'width': w, 'height': h}, **kw); q = await c.new_page()
+            boat = str(__import__('uuid').uuid4()); boats.append(boat)
+            await q.add_init_script(f"try{{localStorage.setItem('htl-boat','{boat}')}}catch{{}}")
+            q.on('pageerror', lambda e: errs.append(str(e))); q.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+            q.on('request', lambda r: r.url.startswith('http') and 'supabase.co/rest/v1/rpc/' not in r.url and reqs.append(r.url))
+            await q.goto(URL + frag); await asyncio.sleep(1); return q
+        async def phone():
+            q = await newpage(375, 740, '#to=Mei+Ling%3Cb%3E', device_scale_factor=2)
+            await q.screenshot(path=SHOT / 'phone-intro.png')
+            print('greeting', await q.inner_text('#intro p'))
+            print('follows well', await play(q, 1, lambda home: home, 'phone'))
+            print('phone board', await board(q, ['http://x.sg', 'call 91234567', 'Kopi Express']))
+            await q.fill('#oneIn', 'Reading with my kids before bed'); await q.screenshot(path=SHOT / 'phone-end.png', full_page=True)
+            print('wa', await q.get_attribute('#wa', 'href'))
+            await q.locator('#card').screenshot(path=SHOT / 'card.png')
+            print('removed', await unlog(q)); await q.click('#again'); print('replay mode', await q.evaluate('holdTheLight.get().mode'))
+        async def desk():
+            q = await newpage(1280, 800, permissions=['clipboard-read', 'clipboard-write']); await q.screenshot(path=SHOT / 'desk-intro.png')
+            print('follows badly, opens all', await play(q, .45, lambda home: True, 'desk'))
+            print('desk board', await board(q, ['<b>Teh</b> Tarik']))
+            await q.screenshot(path=SHOT / 'desk-end.png', full_page=True)
+            for id in ('#share', '#ig'):
+                async with q.expect_download() as d: await q.click(id)
+                await asyncio.sleep(.2); print(id, (await d.value).suggested_filename, '|', await q.inner_text('#status'))
+            print('instagram caption:', repr(await q.evaluate('navigator.clipboard.readText()')))
+            print('linkedin link', await q.get_attribute('#li', 'href'))
+            await q.evaluate("document.getElementById('li').addEventListener('click',e=>e.preventDefault())"); await q.click('#li'); await asyncio.sleep(.2)
+            print('linkedin caption:', repr(await q.evaluate('navigator.clipboard.readText()')), '|', await q.inner_text('#status'))
+            print('removed', await unlog(q)); print('footer links', await q.evaluate("[...document.querySelectorAll('#brand a')].map(a=>a.href)"))
+        async def offline():
+            q = await newpage(390, 760); await q.route('**/rest/v1/**', lambda r: r.abort()); await q.click('#skip'); await asyncio.sleep(.5)
+            print('board offline:', await q.inner_text('#rows')); errs.clear()
+        async def small():
+            for w, h in [(320, 568), (360, 640), (700, 800), (844, 390)]:
+                q = await newpage(w, h); await q.screenshot(path=SHOT / f'intro-{w}.png')
+                over = await q.evaluate("(()=>{const a=document.querySelector('.top').getBoundingClientRect(),b=document.querySelector('.go').getBoundingClientRect();return{overlap:a.bottom>b.top,cut:b.bottom>document.getElementById('stage').clientHeight}})()")
+                await q.click('#skip'); await asyncio.sleep(.3)
+                print(w, over, 'sideways scroll', await q.evaluate('document.documentElement.scrollWidth>innerWidth'))
+            q = await newpage(390, 760, has_touch=True, is_mobile=True); cdp = await q.context.new_cdp_session(q)
+            await q.tap('#start'); await asyncio.sleep(2.2)
+            async def T(kind, pts): await cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y, 'id': i} for x, y, i in pts]})
+            b0 = await q.evaluate('holdTheLight.get().b'); await T('touchStart', [(195, 690, 1)])
+            for x in range(195, 300, 15): await T('touchMove', [(x, 690, 1)]); await asyncio.sleep(.03)
+            await asyncio.sleep(.5); b1 = await q.evaluate('holdTheLight.get().b')
+            await asyncio.sleep(4.2); await T('touchStart', [(285, 690, 1), (195, 45, 2)]); await asyncio.sleep(.1)
+            print('touch steers', round(b1 - b0, 2), 'second finger opens', await q.evaluate('holdTheLight.get().plan[0].opened'), 'page stayed put', await q.evaluate('scrollY') == 0)
+            q = await newpage(390, 760, has_touch=True, is_mobile=True)
+            await q.evaluate("window.S=[];navigator.canShare=()=>true;navigator.share=async d=>{S.push([d.files[0].name,d.files[0].size>20000,navigator.userActivation.isActive])};0")
+            await q.tap('#skip'); await asyncio.sleep(.6)
+            for id in ('#li', '#ig'): await q.tap(id); await asyncio.sleep(.4); print('phone share', id, await q.evaluate('S.at(-1)'), '|', await q.inner_text('#status'))
+            print('stayed on page', await q.evaluate("location.protocol")); await q.screenshot(path=SHOT / 'skip-end.png', full_page=True)
+            q = await newpage(844, 390); await q.click('#start'); await asyncio.sleep(3)
+            print('landscape stage fits', await q.evaluate("document.getElementById('stage').clientHeight") == 390); await q.screenshot(path=SHOT / 'land.png')
+            q = await newpage(800, 700); await q.focus('#start'); await q.keyboard.press('Enter')
+            await q.keyboard.down('ArrowRight'); await asyncio.sleep(.6); await q.keyboard.up('ArrowRight')
+            x = await q.evaluate('holdTheLight.get().b'); await asyncio.sleep(7.2); await q.keyboard.press('Enter')
+            print('keyboard steers', x > .3, 'and opens', await q.evaluate('holdTheLight.get().plan[0].opened'))
+        async def slow_read():
+            q = await newpage(390, 760); n = 0
+            async def lag(route):
+                nonlocal n; n += 1
+                if n == 1: await asyncio.sleep(3)
+                await route.continue_()
+            await q.route('**/rpc/board', lag); await play(q, .9, lambda home: False, '')
+            print('slow first read', await board(q, ['Slow Boat'])); await asyncio.sleep(3.2)
+            await q.click('#quiz button:nth-child(1)'); await asyncio.sleep(.5); print('quiz:', await q.inner_text('#verdict'), await q.evaluate("document.getElementById('quiz').hidden"))
+            print('biz links', await q.get_attribute('#bizWa','href'), await q.get_attribute('#bizMail','href'))
+            await q.locator('#after2').screenshot(path=SHOT / 'otters.png')
+            print('still on the board', await q.evaluate("document.querySelectorAll('#rows .me').length") == 1)
+        try:
+            await asyncio.gather(phone(), desk(), slow_read()); await small(); await offline()
+        finally:
+            for x in boats: await pg.request.post(API + 'remove_crossing', data={'p_token': x}, headers={'apikey': KEY})
+            print('board after cleanup', await (await pg.request.post(API + 'board', data={}, headers={'apikey': KEY})).json())
+        print('errors', errs, 'outside requests', reqs); await b.close()
+asyncio.run(main())
