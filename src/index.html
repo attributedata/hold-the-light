@@ -202,28 +202,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 #biz dt{font:400 20px/1.2 "Dela Gothic One",sans-serif;border-top:4px solid var(--coral);padding-top:12px;margin-bottom:6px}
 #biz dd{margin:0}
 #biz .close{font:400 clamp(22px,4.4vw,30px)/1.2 "Dela Gothic One",sans-serif;text-wrap:balance}
-#biz .row{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 14px}
-#reach{margin-top:36px;border-top:4px solid var(--coral);padding-top:16px}
-#reach h3{font-size:22px;margin-bottom:14px}
-#reach .f{display:grid;gap:14px 20px;grid-template-columns:minmax(0,1fr)}
-#reach .t{font-weight:600;font-size:15px}
-#reach .t input,#reach textarea{display:block;width:100%;margin-top:5px;font:500 17px/1.4 Figtree,system-ui,sans-serif;min-height:50px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
-#reach textarea{min-height:92px;resize:vertical}
-#reach textarea::placeholder{color:#5d7379}
-#reach fieldset{border:0;margin:20px 0 14px;padding:0}
-#reach legend{font-weight:600;font-size:15px;padding:0;margin-bottom:8px}
-#topics{display:flex;flex-wrap:wrap;gap:8px}
-#topics label{position:relative;cursor:pointer}
-#topics input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-#topics span{display:flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--ink);font-weight:600;font-size:15px}
-#topics input:checked+span{background:var(--ink);color:#fff}
-#topics input:focus-visible+span{outline:3px solid var(--red);outline-offset:3px}
-#reach .ok{display:flex;gap:12px;align-items:flex-start;margin:18px 0;line-height:1.45;cursor:pointer}
-#reach .ok input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--red)}
-#cMsg{font-weight:600;min-height:1.5em;margin:12px 0 6px}
-@media(min-width:640px){#reach .f{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:800px){#biz dl{grid-template-columns:repeat(3,minmax(0,1fr))}#biz .cols{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:56px}}
-#biz .alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
 </style>
 <section class="band" id="biz">
   <div class="cols">
@@ -246,22 +225,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
     <div><dt>What we make with it</dt><dd>Products, services and experiences in tune with both.</dd></div>
   </dl>
   <p class="close">Let’s make them want to open yours.</p>
-  <div class="row"><a class="btn" id="bizWa" target="_blank" rel="noopener">WhatsApp Jo (game creator)</a><a class="btn alt" id="bizMail">Email</a></div>
-  <p class="small">+65 9326 7079, joannateo@attributedata.com</p>
-  <form id="reach">
-    <h3>Or ask us to get in touch</h3>
-    <div class="f">
-      <label class="t" for="cName">Name<input id="cName" maxlength="60" autocomplete="name" required></label>
-      <label class="t" for="cCo">Company<input id="cCo" maxlength="80" autocomplete="organization"></label>
-      <label class="t" for="cTel">Mobile number<input id="cTel" type="tel" maxlength="20" autocomplete="tel"></label>
-      <label class="t" for="cMail">Email<input id="cMail" type="email" maxlength="120" autocomplete="email"></label>
-    </div>
-    <fieldset><legend>What’s on your mind?</legend><div id="topics"></div></fieldset>
-    <label class="t" for="cNote">Note<textarea id="cNote" maxlength="500" rows="3" placeholder="Anything that helps us come prepared"></textarea></label>
-    <label class="ok" for="cOk"><input id="cOk" type="checkbox" required><span id="cText">Attribute Data may use these details to contact me about working together.</span></label>
-    <button id="cGo">Let’s hear from you</button>
-    <p id="cMsg" role="status"></p>
-  </form>
 </section>
 
 <style>
@@ -367,7 +330,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 <style>
 #thanks{background:var(--red);color:#fff}
 #thanks p{margin-top:16px;font-size:20px}
-#follow{margin-top:30px;padding-top:12px;border-top:2px solid rgba(255,255,255,.45)}
+#team{display:block;width:100%;max-width:640px;height:auto;margin-top:26px}
+#follow{padding-top:12px;border-top:2px solid rgba(255,255,255,.45)}
 #follow .btn{background:#fff;color:var(--ink);margin-top:16px}
 #making{background:#fff;padding-bottom:10px}
 #making h2{font-size:24px}
@@ -382,6 +346,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
   <p>To our clients, friends and industry partners: thank you for your support, your hard questions and your patience this year.</p>
   <p>Our wish for 2027: hold the light, and look up <span id="wish">now and then</span>.</p>
   <p>The team at Attribute Data</p>
+  <img id="team" src="data:image/webp;base64,<!--TEAM-->" width="1200" height="341" alt="A drawing of the five of us in winter scarves, one in a Santa hat and one in reindeer antlers">
   <div id="follow"><p>We’ll keep sharing what we learn about data, AI and the customers behind the numbers. Follow us on LinkedIn for the latest insights.</p>
   <a class="btn follow" target="_blank" rel="noopener">Follow Attribute Data</a></div>
 </section>
@@ -395,6 +360,52 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
     <div><dt>What we track</dt><dd><!--COUNTNOTE--></dd></div>
     <div><dt>Who made it</dt><dd>The team at Attribute Data, with AI doing much of the building. The studies are linked so anyone can check them. The board stores a boat’s name, its result and whether the message from home was opened. Contact details and feedback are only kept when someone sends them.</dd></div>
   </dl>
+</section>
+
+<style>
+#contact{background:var(--foam)}
+#contact h2+p{margin-top:14px}
+#contact .row{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 14px}
+#reach{margin-top:30px;border-top:4px solid var(--coral);padding-top:16px}
+#reach h3{font-size:22px;margin-bottom:14px}
+#reach .f{display:grid;gap:14px 20px;grid-template-columns:minmax(0,1fr)}
+#reach .t{font-weight:600;font-size:15px}
+#reach .t input,#reach textarea{display:block;width:100%;margin-top:5px;font:500 17px/1.4 Figtree,system-ui,sans-serif;min-height:50px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+#reach textarea{min-height:92px;resize:vertical}
+#reach textarea::placeholder{color:#5d7379}
+#reach fieldset{border:0;margin:20px 0 14px;padding:0}
+#reach legend{font-weight:600;font-size:15px;padding:0;margin-bottom:8px}
+#topics{display:flex;flex-wrap:wrap;gap:8px}
+#topics label{position:relative;cursor:pointer}
+#topics input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#topics span{background:#fff;display:flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--ink);font-weight:600;font-size:15px}
+#topics input:checked+span{background:var(--ink);color:#fff}
+#topics input:focus-visible+span{outline:3px solid var(--red);outline-offset:3px}
+#reach .ok{display:flex;gap:12px;align-items:flex-start;margin:18px 0;line-height:1.45;cursor:pointer}
+#reach .ok input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--red)}
+#cMsg{font-weight:600;min-height:1.5em;margin:12px 0 6px}
+@media(min-width:640px){#reach .f{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#contact .alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+</style>
+<section class="band" id="contact">
+  <h2>Planning something for 2027?</h2>
+  <p>Tell us what you’re working on, whichever way suits you.</p>
+  <div class="row"><a class="btn" id="bizWa" target="_blank" rel="noopener">WhatsApp Jo (game creator)</a><a class="btn alt" id="bizMail">Email</a></div>
+  <p class="small">+65 9326 7079, joannateo@attributedata.com</p>
+  <form id="reach">
+    <h3>Or ask us to get in touch</h3>
+    <div class="f">
+      <label class="t" for="cName">Name<input id="cName" maxlength="60" autocomplete="name" required></label>
+      <label class="t" for="cCo">Company<input id="cCo" maxlength="80" autocomplete="organization"></label>
+      <label class="t" for="cTel">Mobile number<input id="cTel" type="tel" maxlength="20" autocomplete="tel"></label>
+      <label class="t" for="cMail">Email<input id="cMail" type="email" maxlength="120" autocomplete="email"></label>
+    </div>
+    <fieldset><legend>What’s on your mind?</legend><div id="topics"></div></fieldset>
+    <label class="t" for="cNote">Note<textarea id="cNote" maxlength="500" rows="3" placeholder="Anything that helps us come prepared"></textarea></label>
+    <label class="ok" for="cOk"><input id="cOk" type="checkbox" required><span id="cText">Attribute Data may use these details to contact me about working together.</span></label>
+    <button id="cGo">Let’s hear from you</button>
+    <p id="cMsg" role="status"></p>
+  </form>
 </section>
 
 <style>

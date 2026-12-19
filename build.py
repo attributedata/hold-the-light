@@ -33,6 +33,7 @@ csp = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'
 assert html.count("url:''") == 1
 html = (html.replace('/*FONTS*/', css)
         .replace('<!--LOGO-->', (root / 'brand/logo-path.txt').read_text())
+        .replace('<!--TEAM-->', base64.b64encode((root / 'brand/team.webp').read_bytes()).decode())
         .replace('/*<!--TRACK-->*/', (root / 'src/track.js').read_text())
         .replace('/*<!--MUSIC-->*/', (root / 'src/music.js').read_text()))
 COUNTED = ('We use Google Analytics to count visits, which parts of the page people read and for how long, and the main actions, such as finishing, sharing or following, with a cookie that lasts 60 days. '

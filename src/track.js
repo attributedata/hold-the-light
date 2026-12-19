@@ -31,8 +31,8 @@ function track(name,details={}){if(!counter.frame)return;if(!['virtual_page','pl
    section_time adds up the seconds each part was in the middle of the screen. The clock stops when the tab is hidden
    or nobody has touched, scrolled or typed for 30 seconds. */
 const PAGES={start:'Start screen',crossing:'The crossing',result:'Result',leaderboard:'Leaderboard','where-the-metres-went':'Where the metres went',dashboards:'Dashboards',
-  customers:'A message worth opening','one-thing-for-2027':'One thing for 2027',otters:'Something else was out there',feedback:'What did you think?','thank-you':'Thank you','how-it-was-made':'How the game was made'};
-const PARTS={board:'leaderboard',log:'where-the-metres-went',work:'dashboards',biz:'customers',one:'one-thing-for-2027',after2:'otters',voice:'feedback',thanks:'thank-you',making:'how-it-was-made'};
+  customers:'A message worth opening','one-thing-for-2027':'One thing for 2027',otters:'Something else was out there',feedback:'What did you think?','thank-you':'Thank you','how-it-was-made':'How the game was made',contact:'Contact us'};
+const PARTS={board:'leaderboard',log:'where-the-metres-went',work:'dashboards',biz:'customers',one:'one-thing-for-2027',after2:'otters',voice:'feedback',thanks:'thank-you',making:'how-it-was-made',contact:'contact'};
 function part(){
   if(mode==='intro')return'start';if(mode==='play')return'crossing';
   const y=innerHeight/2;if(res&&$('stage').getBoundingClientRect().bottom>=y)return'result';
