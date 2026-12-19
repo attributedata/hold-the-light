@@ -6,6 +6,7 @@ Year-end game for Attribute Data clients and partners. One static page, with a s
 - Settings: `CONFIG` at the top of the script in `src/index.html` (WhatsApp number, reply email)
 - Deploy: GitHub Pages serves `main`. The built game sits in the main folder and in `docs/`, so either Pages setting works. Rebuild, commit, push. `python3 preview.py` redraws the link-preview image
 - New address: `python3 build.py https://play.example.com`, then add a `CNAME` file
+- "Open the logbook" on the start screen only shows once someone has finished a crossing in that browser (`htl-done`)
 - Logo: `brand/trace.py` made the vector version from the 295x63 website logo. Swap in an official SVG if there is one
 - Greeting by name: add `#to=Mei+Ling` to the link. The name stays in the browser and never reaches the server.
 

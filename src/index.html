@@ -34,11 +34,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 #stage.end{height:min(62svh,560px);min-height:400px}
 #sea{position:absolute;inset:0;width:100%;height:100%;display:block}
 #intro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:clamp(22px,5vh,56px) 20px clamp(18px,4vh,40px);color:#fff;background:linear-gradient(rgba(8,37,45,.62),rgba(8,37,45,.4) 28%,transparent 46%)}
-#intro .logo{display:block;width:clamp(150px,44vw,190px);height:auto;margin:0 auto clamp(16px,3.4vh,30px)}
+#intro .logo{display:block;width:clamp(105px,30.8vw,133px);height:auto;margin:0 auto clamp(16px,3.4vh,30px)}
 #intro h1{font-size:clamp(44px,13vw,92px);line-height:1}
 #intro p{text-wrap:balance;font-size:18px;line-height:1.45;font-weight:500;margin:16px auto 0;max-width:34ch}
 #intro .go{display:flex;flex-direction:column;align-items:center;gap:12px}
-@media(max-height:640px){#intro{padding-top:16px}#intro .logo{width:128px;margin-bottom:10px}#intro h1{font-size:clamp(32px,10.2vw,52px)}#intro p{font-size:16px;margin-top:8px;max-width:38ch}}
+@media(max-height:640px){#intro{padding-top:16px}#intro .logo{width:90px;margin-bottom:10px}#intro h1{font-size:clamp(32px,10.2vw,52px)}#intro p{font-size:16px;margin-top:8px;max-width:38ch}}
 #start{background:var(--sun);color:var(--ink);font:400 21px/1 "Dela Gothic One",sans-serif;min-height:62px;padding:18px 44px}
 #skip{background:rgba(8,37,45,.72);font-weight:600;font-size:16px;min-height:44px;padding:8px 18px}
 #msg{position:absolute;top:max(14px,env(safe-area-inset-top));left:50%;width:min(92%,400px);transform:translateX(-50%);display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;align-items:center;text-align:left;background:#fff;color:var(--ink);border-radius:20px;padding:12px 16px 12px 12px;box-shadow:0 8px 0 rgba(8,37,45,.22);min-height:70px;touch-action:manipulation;animation:drop .22s ease-out}
@@ -69,7 +69,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
     </div>
     <div class="go">
       <button id="start" aria-describedby="keys">Cast off</button>
-      <div class="pair"><button id="skip">Open the logbook</button><button id="snd0" class="snd" aria-pressed="true" aria-label="Music"></button></div>
+      <div class="pair"><button id="skip" hidden>Open the logbook</button><button id="snd0" class="snd" aria-pressed="true" aria-label="Music"></button></div>
       <span class="sr" id="keys">Arrow keys steer the boat towards the light. Enter opens a message. M turns the music on or off.</span>
     </div>
   </div>
@@ -698,7 +698,7 @@ function begin(){
   document.body.style.overflow='hidden';scrollTo(0,0);document.activeElement&&document.activeElement.blur();fit();music.start();
   track('game_start',{attempt:++attempt,greeted:/^#to=/.test(location.hash)?'yes':'no',music:music.on?'on':'off'});
 }
-function finish(){res={...analyse(samples,events),metres:metres(errs,homeAt),lost:losses(errs,events,homeAt)};music.finish();
+function finish(){store.set('done','1');res={...analyse(samples,events),metres:metres(errs,homeAt),lost:losses(errs,events,homeAt)};music.finish();
   track('game_finish',{metres:res.metres,light_share:res.held,messages_opened:res.opened+(res.home?1:0),lost_to_messages:res.lost.msg,lost_in_quiet:res.lost.quiet,home_opened:res.home?'yes':'no',attempt,music:music.on?'on':'off'});end()}
 function end(){
   hide();mode='end';t=0;b=push=0;lit=1;calm=0;stage.className='end';
@@ -717,6 +717,8 @@ function end(){
   posted=false;say('');fit();chart();sync();refresh();scrollTo(0,0);$('headline').focus({preventScroll:true});
 }
 $('start').addEventListener('click',begin);$('again').addEventListener('click',begin);
+/* The logbook is only offered to someone who has made a crossing in this browser. */
+$('skip').hidden=!(store.get('done')||store.get('name'));
 $('skip').addEventListener('click',()=>{res=null;end();track('game_skip')});
 
 /* ---------- Chart ---------- */

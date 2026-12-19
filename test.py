@@ -99,7 +99,7 @@ async def main():
         async def newpage(w, h, frag='', **kw):
             c = await b.new_context(viewport={'width': w, 'height': h}, **kw); q = await c.new_page()
             boat = str(__import__('uuid').uuid4()); boats.append(boat)
-            await q.add_init_script(f"try{{localStorage.setItem('htl-boat','{boat}')}}catch{{}}")
+            await q.add_init_script(f"try{{localStorage.setItem('htl-boat','{boat}');localStorage.setItem('htl-done','1')}}catch{{}}")
             q.on('pageerror', lambda e: errs.append(str(e))); q.on('console', lambda m: m.type == 'error' and errs.append(m.text))
             q.on('request', lambda r: r.url.startswith('http') and 'supabase.co/rest/v1/rpc/' not in r.url and reqs.append(r.url))
             await q.goto(URL + frag); await asyncio.sleep(1); return q
