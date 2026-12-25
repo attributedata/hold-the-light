@@ -878,7 +878,7 @@ function end(){
   m('mMsg',res?l.msg?`${l.msg} metres lost`:'Nothing lost':'');m('mQuiet',res?l.quiet?`${l.quiet} metres lost`:'Nothing lost':'');
   m('mHome',res?res.home?`${l.gain+HOME_BONUS} metres gained`:`Left unread, up to ${HOME_BONUS+48} metres missed`:'');
   for(const i of['mMsg','mQuiet'])$(i).classList.toggle('up',$(i).textContent==='Nothing lost');$('mHome').classList.toggle('up',!!(res&&res.home));
-  rafting=false;$('wish').textContent='now and then';$('quiz').hidden=!res;$('answer').hidden=true;$('ask').hidden=!res;$('ask').querySelector('b').hidden=false;if(!res)reveal();
+  rafting=false;$('wish').textContent='now and then';$('after2').hidden=!res;$('quiz').hidden=!res;$('answer').hidden=true;$('ask').hidden=!res;
   posted=false;say('');fit();chart();sync();refresh();scrollTo(0,0);$('headline').focus({preventScroll:true});
 }
 $('start').addEventListener('click',begin);$('again').addEventListener('click',begin);
@@ -972,7 +972,7 @@ function counted(n){if(!res||res.said!==undefined)return;
     if(posted&&name)source.add(name).then(d=>{draw(d);say('Logged again, with the otters.')}).catch(()=>{})}
   reveal(n)}
 function reveal(said){
-  const n=swims.length;$('quiz').hidden=true;$('answer').hidden=false;$('ask').querySelector('b').hidden=said!==undefined;
+  const n=swims.length;$('quiz').hidden=true;$('answer').hidden=false;$('ask').hidden=said!==undefined;
   $('verdict').textContent=said===undefined?'Groups of cute otters swim past in every crossing!':
     said===n?`${n} groups. You spotted them all, and that was worth 100 metres.`:`${n} groups. You ${said?'counted '+said:'missed them all'}.`;
   if(said!==undefined){const busy=swims.filter(o=>events.some(v=>v.t<o.z-.5&&v.t+PING>o.a+.5)).length;
