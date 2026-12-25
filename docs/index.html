@@ -185,7 +185,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
       <p>Minds wander when nothing is going on. Wartime research on radar operators found that the longer people watched a quiet display, the more signals they missed. <a class="src" href="https://www.nap.edu/read/2045/chapter/8" target="_blank" rel="noopener">Mackworth, 1948</a></p></div>
       <div class="try"><b>Try this</b>Break up long, dull work before you feel you need to. In a lab study, people who briefly switched away now and then kept their level. The others slipped. <a class="src" href="https://news.illinois.edu/brief-diversions-vastly-improve-focus-researchers-find/" target="_blank" rel="noopener">Ariga, 2011</a></div></article>
     <article><div class="top"><h3>The one from home</h3><p class="m up" id="mHome"></p>
-      <p>Opening this one speeds the boat up. Some messages are worth the interruption, but they arrive with the same buzz as the junk, so they’re easy to miss.</p></div>
+      <p>Opening this one is worth 100 metres, and it speeds the boat up. Some messages are worth the interruption, but they arrive with the same buzz as the junk, so they’re easy to miss.</p></div>
       <div class="try"><b>Try this</b>Give the people who matter their own ringtone, then mute the rest. We’re good at catching what’s meant for us: about a third of people hear their own name in a voice they’re ignoring. <a class="src" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8908911/" target="_blank" rel="noopener">Röer, 2021</a></div></article>
   </div>
   <p class="small">This is a game, so it can’t measure your attention. The studies are linked if you’d like to read them.</p>
@@ -365,7 +365,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
   <dl>
     <div><dt>Why the boat has eyes</dt><dd>Cargo boats on the Singapore River had eyes painted on the bow. They doubled as load lines, showing when the boat was full. In the game they follow whatever has the boat’s attention. <a href="https://www.roots.gov.sg/Collection-Landing/listing/1193277" target="_blank" rel="noopener">National Heritage Board</a></dd></div>
     <div><dt>Why there’s no timer</dt><dd>The sun is the clock. It clears the horizon as the crossing ends.</dd></div>
-    <div><dt>How the distance is worked out</dt><dd>30 metres a second in the middle of the light, 22 at its edge, 8 outside it. Soup from home adds another 8 for six seconds. Counting the groups of otters right adds 100. The longest possible crossing is 1,438 metres.</dd></div>
+    <div><dt>How the distance is worked out</dt><dd>30 metres a second in the middle of the light, 22 at its edge, 8 outside it. Opening the message from home adds 100, and its soup adds another 8 a second for six seconds. Counting the groups of otters right adds 100. The longest possible crossing is 1,538 metres.</dd></div>
     <div><dt>What the music does</dt><dd>It was written for this crossing and lasts exactly as long. The beat drops away for the quiet stretch, and everything sounds under water when the boat leaves the light. The last chord waits for the finish.</dd></div>
     <div><dt>What we track</dt><dd>We use Google Analytics to count visits, which parts of the page people read and for how long, and the main actions, such as finishing, sharing or following, with a cookie that lasts 60 days. Google never gets a boat’s name, contact details or anything typed here. When a boat joins the board, its visits carry a code, and we can match that code to the boat’s name. We may publish the overall numbers, never anything about one person. <button id="noCount">Turn this off for me</button></dd></div>
     <div><dt>Who made it</dt><dd>The team at Attribute Data, with AI doing much of the building. The studies are linked so anyone can check them. The board stores a boat’s name, its result and whether the message from home was opened. Contact details and feedback are only kept when someone sends them.</dd></div>
@@ -512,7 +512,7 @@ let attempt=0;
 const code=async()=>{try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))].slice(0,4).map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return'unknown'}};
 
 /*LOGIC-START*/
-const END=46, SCORE_FROM=3, QUIET=[22,32], PING=3.6, TICKS=172, OTTERS=100, BEST=1338+OTTERS;
+const END=46, SCORE_FROM=3, QUIET=[22,32], PING=3.6, TICKS=172, OTTERS=100, HOME_BONUS=100, BEST=1338+OTTERS+HOME_BONUS;
 /* Groups of otters. The one in the quiet stretch always comes. One to four of the others join it, most of them while a message is up. */
 const SWIMS=[{a:4.5,z:10.5,y:.44,d:-1},{a:13,z:19,y:.56,d:1},{a:23,z:31,y:.5,d:-1},{a:33.5,z:39.5,y:.58,d:1},{a:40.2,z:45.6,y:.46,d:-1}];
 const SLOTS=[7,12,17,32.5,37,41.5];
@@ -843,20 +843,20 @@ function begin(){
   document.body.style.overflow='hidden';scrollTo(0,0);document.activeElement&&document.activeElement.blur();fit();music.start();
   track('game_start',{attempt:++attempt,greeted:/^#to=/.test(location.hash)?'yes':'no',music:music.on?'on':'off'});
 }
-function finish(){store.set('done','1');res={...analyse(samples,events),metres:metres(errs,homeAt),lost:losses(errs,events,homeAt),mask:swims.reduce((m,o)=>m|1<<SWIMS.indexOf(o),0)};music.finish();
+function finish(){store.set('done','1');res={...analyse(samples,events),metres:metres(errs,homeAt)+(homeAt!==null?HOME_BONUS:0),lost:losses(errs,events,homeAt),mask:swims.reduce((m,o)=>m|1<<SWIMS.indexOf(o),0)};music.finish();
   track('game_finish',{metres:res.metres,light_share:res.held,messages_opened:res.opened+(res.home?1:0),lost_to_messages:res.lost.msg,lost_in_quiet:res.lost.quiet,home_opened:res.home?'yes':'no',attempt,music:music.on?'on':'off'});end()}
 function end(){
   hide();mode='end';t=0;b=push=0;lit=1;calm=0;stage.className='end';
   $('intro').hidden=true;document.body.style.overflow='';$('endhead').hidden=false;$('after').hidden=false;
   const l=res&&res.lost, m=(id,v)=>{$(id).textContent=v;$(id).hidden=!v};
   $('headline').textContent=res?`${num(res.metres)} metres`:'The logbook';
-  $('subline').textContent=res?`${res.held}% of the crossing in the light${res.otters?', plus 100 for the otters':''}`:'';
+  $('subline').textContent=res?extra():'';
   $('entry').hidden=!res;$('chart').style.display=res?'':'none';$('again').textContent=res?'Cross again':'Cast off';
   $('sum').textContent=!res?'Three things pull people off course in the crossing. The same three do it at work.':
     l.total?`This boat lost ${num(l.total)} metres by leaving the light${l.msg+l.quiet&&l.msg+l.quiet<l.total?`, ${num(l.msg+l.quiet)} of them to messages and the quiet stretch`:''}. Here’s what was going on at the time, and how to stop the same things costing you at work.`:
     'None lost. This boat never left the light. Here’s what usually pulls people off course, at sea and at work.';
   m('mMsg',res?l.msg?`${l.msg} metres lost`:'Nothing lost':'');m('mQuiet',res?l.quiet?`${l.quiet} metres lost`:'Nothing lost':'');
-  m('mHome',res?res.home?`${l.gain} metres gained`:'Left unread, up to 48 metres missed':'');
+  m('mHome',res?res.home?`${l.gain+HOME_BONUS} metres gained`:`Left unread, up to ${HOME_BONUS+48} metres missed`:'');
   for(const i of['mMsg','mQuiet'])$(i).classList.toggle('up',$(i).textContent==='Nothing lost');$('mHome').classList.toggle('up',!!(res&&res.home));
   rafting=false;$('wish').textContent='now and then';$('quiz').hidden=!res;$('answer').hidden=true;$('ask').hidden=!res;$('ask').querySelector('b').hidden=false;if(!res)reveal();
   posted=false;say('');fit();chart();sync();refresh();scrollTo(0,0);$('headline').focus({preventScroll:true});
@@ -892,7 +892,7 @@ const rpc=async(fn,args)=>{
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.message||'offline');return j;
 };
 const live={read:()=>rpc('board',{p_token:token}),
-  add:n=>rpc('log_crossing',res.said===undefined?{p_token:token,p_name:n,p_errs:errs,p_home_at:homeAt}:{p_token:token,p_name:n,p_errs:errs,p_home_at:homeAt,p_swims:res.mask,p_count:res.said}),
+  add:n=>rpc('log_crossing',{p_token:token,p_name:n,p_errs:errs,p_home_at:homeAt,p_swims:res.mask,p_count:res.said===undefined?null:res.said}),
   remove:()=>rpc('remove_crossing',{p_token:token})};
 /* Inside Claude the page can't reach the database, so the preview keeps a small board of its own. */
 const preview={db:()=>window.claude.use('db').then(d=>{if(!d)throw Error('offline');return d}),
@@ -942,10 +942,12 @@ function raft(now){
 let rafting=false;
 const swim=n=>{if(!rafting)return;raft(n);if(!calmMotion)requestAnimationFrame(swim)};
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+/* The line under the distance, with any bonus earned. */
+function extra(){const b=[res.home&&'100 for home',res.otters&&'100 for the otters'].filter(Boolean);return`${res.held}% of the crossing in the light${b.length?', plus '+b.join(' and '):''}`}
 function counted(n){if(!res||res.said!==undefined)return;
   res.said=n;res.otters=n===swims.length;
   track('quiz_answer',{answer:String(n),otter_groups:swims.length,missed:Math.max(0,swims.length-n),otters_right:res.otters?'yes':'no'});
-  if(res.otters){res.metres+=OTTERS;$('headline').textContent=`${num(res.metres)} metres`;$('subline').textContent=`${res.held}% of the crossing in the light, plus 100 for the otters`;
+  if(res.otters){res.metres+=OTTERS;$('headline').textContent=`${num(res.metres)} metres`;$('subline').textContent=extra();
     if(posted&&name)source.add(name).then(d=>{draw(d);say('Logged again, with the otters.')}).catch(()=>{})}
   reveal(n)}
 function reveal(said){

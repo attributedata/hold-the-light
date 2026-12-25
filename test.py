@@ -19,7 +19,7 @@ let l=losses(er(()=>0),ev(),0);ok('clean run loses nothing, home gains 48',l.tot
 l=losses(er(t=>t>=23&&t<31?2:0),ev(),null);ok('quiet loss',l.quiet===176&&l.msg===0&&l.total===176&&l.gain===0);
 l=losses(er(t=>SLOTS.some((s,i)=>i!==3&&t>=s+1&&t<s+3)?-2:0),ev(),null);ok('message loss',l.msg===220&&l.quiet===0);
 const e2=er(t=>t%5<2?3:.5);l=losses(e2,ev(),null);ok('losses square with the distance',metres(e2,null)+l.total<=1290&&l.msg+l.quiet<=l.total);
-ok('best distance is the stated maximum',metres(Array(172).fill(0),0)+OTTERS===BEST);
+ok('best distance is the stated maximum',metres(Array(172).fill(0),0)+OTTERS+HOME_BONUS===BEST);
 ok('worst distance',metres(Array(172).fill(500),null)===344);
 ok('edge of light',metres(Array(172).fill(-100),null)===946);
 return R;
