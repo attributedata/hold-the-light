@@ -89,6 +89,28 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 </section>
 
 <style>
+#after2{background:var(--deep);color:#fff}
+#quiz{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#quiz button{background:#fff;color:var(--ink)}
+#ask b{color:var(--sun)}
+#raft{display:block;width:100%;height:170px;border-radius:18px;margin:22px 0 18px}
+#answer h3{font-size:24px;margin-bottom:10px;outline:none}
+#answer p+p{margin-top:14px}
+</style>
+<section class="band" id="after2">
+  <h2>Something else was out there</h2>
+  <p id="ask">Groups of cute otters swam past! How many groups did you spot? <b>Count them right for 100 extra metres.</b></p>
+  <div id="quiz"><button data-n="0">None</button><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button></div>
+  <div id="answer" hidden>
+    <canvas id="raft" role="img" aria-label="Three otters swimming"></canvas>
+    <h3 id="verdict" tabindex="-1"></h3>
+    <p id="when"></p>
+    <p>In 1999 Daniel Simons and Christopher Chabris had people count basketball passes in a short film. About half never noticed a person in a gorilla suit walk through the game. <a href="https://www.apa.org/monitor/apr01/blindness" target="_blank" rel="noopener">American Psychological Association</a></p>
+    <p>Paulo Coelho tells the older version in <cite>The Alchemist</cite>. A boy walks through a palace with two drops of oil in a spoon. On the first round he guards the oil and sees nothing. On the second he sees everything, and the oil is gone. The wise man who sent him wanted both: the oil kept, and the palace enjoyed.</p>
+  </div>
+</section>
+
+<style>
 .band{padding:clamp(34px,6vw,68px) max(20px,calc(50vw - 460px))}
 .band h2+p{margin-top:14px}
 .small{font-size:15px;line-height:1.5}
@@ -281,27 +303,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 </section>
 
 <style>
-#after2{background:var(--deep);color:#fff}
-#quiz{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-#quiz button{background:#fff;color:var(--ink)}
-#raft{display:block;width:100%;height:170px;border-radius:18px;margin:22px 0 18px}
-#answer h3{font-size:24px;margin-bottom:10px;outline:none}
-#answer p+p{margin-top:14px}
-</style>
-<section class="band" id="after2">
-  <h2>Something else was out there</h2>
-  <p id="ask">Groups of cute otters swam past! How many groups did you spot?</p>
-  <div id="quiz"><button data-n="0">None</button><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button></div>
-  <div id="answer" hidden>
-    <canvas id="raft" role="img" aria-label="Three otters swimming"></canvas>
-    <h3 id="verdict" tabindex="-1"></h3>
-    <p id="when"></p>
-    <p>In 1999 Daniel Simons and Christopher Chabris had people count basketball passes in a short film. About half never noticed a person in a gorilla suit walk through the game. <a href="https://www.apa.org/monitor/apr01/blindness" target="_blank" rel="noopener">American Psychological Association</a></p>
-    <p>Paulo Coelho tells the older version in <cite>The Alchemist</cite>. A boy walks through a palace with two drops of oil in a spoon. On the first round he guards the oil and sees nothing. On the second he sees everything, and the oil is gone. The wise man who sent him wanted both: the oil kept, and the palace enjoyed.</p>
-  </div>
-</section>
-
-<style>
 #voice{background:var(--foam)}
 #voice fieldset{border:0;margin:18px 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 #voice .pill{position:relative;cursor:pointer}
@@ -364,7 +365,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
   <dl>
     <div><dt>Why the boat has eyes</dt><dd>Cargo boats on the Singapore River had eyes painted on the bow. They doubled as load lines, showing when the boat was full. In the game they follow whatever has the boat’s attention. <a href="https://www.roots.gov.sg/Collection-Landing/listing/1193277" target="_blank" rel="noopener">National Heritage Board</a></dd></div>
     <div><dt>Why there’s no timer</dt><dd>The sun is the clock. It clears the horizon as the crossing ends.</dd></div>
-    <div><dt>How the distance is worked out</dt><dd>30 metres a second in the middle of the light, 22 at its edge, 8 outside it. Soup from home adds another 8 for six seconds. The longest possible crossing is 1,338 metres.</dd></div>
+    <div><dt>How the distance is worked out</dt><dd>30 metres a second in the middle of the light, 22 at its edge, 8 outside it. Soup from home adds another 8 for six seconds. Counting the groups of otters right adds 100. The longest possible crossing is 1,438 metres.</dd></div>
     <div><dt>What the music does</dt><dd>It was written for this crossing and lasts exactly as long. The beat drops away for the quiet stretch, and everything sounds under water when the boat leaves the light. The last chord waits for the finish.</dd></div>
     <div><dt>What we track</dt><dd>We use Google Analytics to count visits, which parts of the page people read and for how long, and the main actions, such as finishing, sharing or following, with a cookie that lasts 60 days. Google never gets a boat’s name, contact details or anything typed here. When a boat joins the board, its visits carry a code, and we can match that code to the boat’s name. We may publish the overall numbers, never anything about one person. <button id="noCount">Turn this off for me</button></dd></div>
     <div><dt>Who made it</dt><dd>The team at Attribute Data, with AI doing much of the building. The studies are linked so anyone can check them. The board stores a boat’s name, its result and whether the message from home was opened. Contact details and feedback are only kept when someone sends them.</dd></div>
@@ -511,7 +512,7 @@ let attempt=0;
 const code=async()=>{try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))].slice(0,4).map(b=>b.toString(16).padStart(2,'0')).join('')}catch{return'unknown'}};
 
 /*LOGIC-START*/
-const END=46, SCORE_FROM=3, QUIET=[22,32], PING=3.6, TICKS=172, BEST=1338;
+const END=46, SCORE_FROM=3, QUIET=[22,32], PING=3.6, TICKS=172, OTTERS=100, BEST=1338+OTTERS;
 /* Groups of otters. The one in the quiet stretch always comes. One to four of the others join it, most of them while a message is up. */
 const SWIMS=[{a:4.5,z:10.5,y:.44,d:-1},{a:13,z:19,y:.56,d:1},{a:23,z:31,y:.5,d:-1},{a:33.5,z:39.5,y:.58,d:1},{a:40.2,z:45.6,y:.46,d:-1}];
 const SLOTS=[7,12,17,32.5,37,41.5];
@@ -842,14 +843,14 @@ function begin(){
   document.body.style.overflow='hidden';scrollTo(0,0);document.activeElement&&document.activeElement.blur();fit();music.start();
   track('game_start',{attempt:++attempt,greeted:/^#to=/.test(location.hash)?'yes':'no',music:music.on?'on':'off'});
 }
-function finish(){store.set('done','1');res={...analyse(samples,events),metres:metres(errs,homeAt),lost:losses(errs,events,homeAt)};music.finish();
+function finish(){store.set('done','1');res={...analyse(samples,events),metres:metres(errs,homeAt),lost:losses(errs,events,homeAt),mask:swims.reduce((m,o)=>m|1<<SWIMS.indexOf(o),0)};music.finish();
   track('game_finish',{metres:res.metres,light_share:res.held,messages_opened:res.opened+(res.home?1:0),lost_to_messages:res.lost.msg,lost_in_quiet:res.lost.quiet,home_opened:res.home?'yes':'no',attempt,music:music.on?'on':'off'});end()}
 function end(){
   hide();mode='end';t=0;b=push=0;lit=1;calm=0;stage.className='end';
   $('intro').hidden=true;document.body.style.overflow='';$('endhead').hidden=false;$('after').hidden=false;
   const l=res&&res.lost, m=(id,v)=>{$(id).textContent=v;$(id).hidden=!v};
   $('headline').textContent=res?`${num(res.metres)} metres`:'The logbook';
-  $('subline').textContent=res?`${res.held}% of the crossing in the light`:'';
+  $('subline').textContent=res?`${res.held}% of the crossing in the light${res.otters?', plus 100 for the otters':''}`:'';
   $('entry').hidden=!res;$('chart').style.display=res?'':'none';$('again').textContent=res?'Cross again':'Cast off';
   $('sum').textContent=!res?'Three things pull people off course in the crossing. The same three do it at work.':
     l.total?`This boat lost ${num(l.total)} metres by leaving the light${l.msg+l.quiet&&l.msg+l.quiet<l.total?`, ${num(l.msg+l.quiet)} of them to messages and the quiet stretch`:''}. Here’s what was going on at the time, and how to stop the same things costing you at work.`:
@@ -857,7 +858,7 @@ function end(){
   m('mMsg',res?l.msg?`${l.msg} metres lost`:'Nothing lost':'');m('mQuiet',res?l.quiet?`${l.quiet} metres lost`:'Nothing lost':'');
   m('mHome',res?res.home?`${l.gain} metres gained`:'Left unread, up to 48 metres missed':'');
   for(const i of['mMsg','mQuiet'])$(i).classList.toggle('up',$(i).textContent==='Nothing lost');$('mHome').classList.toggle('up',!!(res&&res.home));
-  rafting=false;$('wish').textContent='now and then';$('quiz').hidden=false;$('answer').hidden=true;$('ask').hidden=!res;if(!res)reveal();
+  rafting=false;$('wish').textContent='now and then';$('quiz').hidden=!res;$('answer').hidden=true;$('ask').hidden=!res;$('ask').querySelector('b').hidden=false;if(!res)reveal();
   posted=false;say('');fit();chart();sync();refresh();scrollTo(0,0);$('headline').focus({preventScroll:true});
 }
 $('start').addEventListener('click',begin);$('again').addEventListener('click',begin);
@@ -891,7 +892,7 @@ const rpc=async(fn,args)=>{
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.message||'offline');return j;
 };
 const live={read:()=>rpc('board',{p_token:token}),
-  add:n=>rpc('log_crossing',{p_token:token,p_name:n,p_errs:errs,p_home_at:homeAt}),
+  add:n=>rpc('log_crossing',res.said===undefined?{p_token:token,p_name:n,p_errs:errs,p_home_at:homeAt}:{p_token:token,p_name:n,p_errs:errs,p_home_at:homeAt,p_swims:res.mask,p_count:res.said}),
   remove:()=>rpc('remove_crossing',{p_token:token})};
 /* Inside Claude the page can't reach the database, so the preview keeps a small board of its own. */
 const preview={db:()=>window.claude.use('db').then(d=>{if(!d)throw Error('offline');return d}),
@@ -941,16 +942,23 @@ function raft(now){
 let rafting=false;
 const swim=n=>{if(!rafting)return;raft(n);if(!calmMotion)requestAnimationFrame(swim)};
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function counted(n){if(!res||res.said!==undefined)return;
+  res.said=n;res.otters=n===swims.length;
+  track('quiz_answer',{answer:String(n),otter_groups:swims.length,missed:Math.max(0,swims.length-n),otters_right:res.otters?'yes':'no'});
+  if(res.otters){res.metres+=OTTERS;$('headline').textContent=`${num(res.metres)} metres`;$('subline').textContent=`${res.held}% of the crossing in the light, plus 100 for the otters`;
+    if(posted&&name)source.add(name).then(d=>{draw(d);say('Logged again, with the otters.')}).catch(()=>{})}
+  reveal(n)}
 function reveal(said){
-  const n=swims.length;$('quiz').hidden=true;$('answer').hidden=false;
+  const n=swims.length;$('quiz').hidden=true;$('answer').hidden=false;$('ask').querySelector('b').hidden=said!==undefined;
   $('verdict').textContent=said===undefined?'Groups of cute otters swim past in every crossing!':
-    said===n?`${n} groups. You spotted them all!`:`${n} groups. You ${said?'counted '+said:'missed them all'}.`;
+    said===n?`${n} groups. You spotted them all, and that was worth 100 metres.`:`${n} groups. You ${said?'counted '+said:'missed them all'}.`;
   if(said!==undefined){const busy=swims.filter(o=>events.some(v=>v.t<o.z-.5&&v.t+PING>o.a+.5)).length;
     $('when').textContent=`They swam by at ${list(swims.map(o=>clock(o.a)))}. ${busy===1?'One of them':busy+' of them'} passed while a message was on the screen.`}
   $('when').hidden=said===undefined;
   $('wish').textContent='for the otters';rafting=true;swim(performance.now());if(said!==undefined)$('verdict').focus({preventScroll:true});
 }
-for(const q of $('quiz').children)q.addEventListener('click',()=>{const n=+q.dataset.n;track('quiz_answer',{answer:String(n),otter_groups:swims.length,missed:Math.max(0,swims.length-n)});reveal(n)});
+
+for(const q of $('quiz').children)q.addEventListener('click',()=>counted(+q.dataset.n));
 
 /* ---------- What players think: write-only, no name unless they offer one ---------- */
 $('fQuote').addEventListener('change',()=>{$('fNameBox').hidden=!$('fQuote').checked});
@@ -1089,7 +1097,7 @@ const boot=d=>{if(d){if(d.one)inp.value=d.one;if(d.who)$('who').value=d.who}sync
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 const ro=new ResizeObserver(()=>{fit();chart()});ro.observe(stage);
 document.fonts&&document.fonts.ready.then(sync);
-window.holdTheLight={get:()=>({mode,t,b,L:lane(t),msg,res,plan,errs,homeAt,token}),lane,scene,metres,music,band,score,under};
+window.holdTheLight={get:()=>({mode,t,b,L:lane(t),msg,res,plan,errs,homeAt,token,swims}),lane,scene,metres,music,band,score,under};
 requestAnimationFrame(frame);
 }
 </script>

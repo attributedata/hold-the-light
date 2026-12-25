@@ -19,13 +19,13 @@ let l=losses(er(()=>0),ev(),0);ok('clean run loses nothing, home gains 48',l.tot
 l=losses(er(t=>t>=23&&t<31?2:0),ev(),null);ok('quiet loss',l.quiet===176&&l.msg===0&&l.total===176&&l.gain===0);
 l=losses(er(t=>SLOTS.some((s,i)=>i!==3&&t>=s+1&&t<s+3)?-2:0),ev(),null);ok('message loss',l.msg===220&&l.quiet===0);
 const e2=er(t=>t%5<2?3:.5);l=losses(e2,ev(),null);ok('losses square with the distance',metres(e2,null)+l.total<=1290&&l.msg+l.quiet<=l.total);
-ok('best distance is the stated maximum',metres(Array(172).fill(0),0)===BEST);
+ok('best distance is the stated maximum',metres(Array(172).fill(0),0)+OTTERS===BEST);
 ok('worst distance',metres(Array(172).fill(500),null)===344);
 ok('edge of light',metres(Array(172).fill(-100),null)===946);
 return R;
 """
 
-async def play(page, skill, opens, label, touch=False):
+async def play(page, skill, opens, label, touch=False, count_right=True):
     """skill: 0..1 how closely to follow the light. opens: function name of which messages to open."""
     await page.click('#start')
     box = await page.locator('#stage').bounding_box()
@@ -41,6 +41,8 @@ async def play(page, skill, opens, label, touch=False):
         x = box['x'] + box['width'] / 2 + U * s['L'] * skill
         await page.mouse.move(x, box['y'] + box['height'] * .8)
         await asyncio.sleep(.03)
+    n = await page.evaluate('holdTheLight.get().swims.length') + (0 if count_right else 1)
+    await page.click(f'#quiz button >> nth={min(n,5)}'); await asyncio.sleep(.3)
     return await page.evaluate('(()=>{return holdTheLight.get().res})()')
 
 async def until(q, ok, old=None):
@@ -116,7 +118,7 @@ async def main():
             print('removed', await unlog(q)); await q.click('#again'); print('replay mode', await q.evaluate('holdTheLight.get().mode'))
         async def desk():
             q = await newpage(1280, 800, permissions=['clipboard-read', 'clipboard-write']); await q.screenshot(path=SHOT / 'desk-intro.png')
-            print('follows badly, opens all', await play(q, .45, lambda home: True, 'desk'))
+            print('follows badly, opens all, miscounts', await play(q, .45, lambda home: True, 'desk', count_right=False))
             print('desk board', await board(q, ['<b>Teh</b> Tarik']))
             await q.screenshot(path=SHOT / 'desk-end.png', full_page=True)
             async with q.expect_download() as d: await q.click('#share')
@@ -167,7 +169,7 @@ async def main():
                 await route.continue_()
             await q.route('**/rpc/board', lag); await play(q, .9, lambda home: False, '')
             print('slow first read', await board(q, ['Slow Boat'])); await asyncio.sleep(3.2)
-            await q.click('#quiz button:nth-child(1)'); await asyncio.sleep(.5); print('quiz:', await q.inner_text('#verdict'), await q.evaluate("document.getElementById('quiz').hidden"))
+            print('otters:', await q.inner_text('#verdict'), '| quiz hidden', await q.evaluate("document.getElementById('quiz').hidden"))
             for tel, mail in (('', ''), ('123', ''), ('', 'x@y')):
                 await q.fill('#cName', 'Test'); await q.fill('#cTel', tel); await q.evaluate("document.getElementById('cMail').type='text'"); await q.fill('#cMail', mail); await q.check('#cOk'); await q.click('#cGo'); await asyncio.sleep(1.2)
                 print('contact', repr(tel), repr(mail), '->', await q.inner_text('#cMsg'))
